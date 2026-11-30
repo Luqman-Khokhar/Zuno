@@ -12,7 +12,7 @@ Guided per-brand "Allow autostart / no battery restriction" screen after onboard
 Justify clearly: SYSTEM_ALERT_WINDOW (pet drawn over apps), PACKAGE_USAGE_STATS (time per app only, no content, on-device), FOREGROUND_SERVICE_SPECIAL_USE (continuous overlay pet; write the subtype + a video/steps for review). Data Safety form: no data collected/shared. Privacy policy URL required — all data stays on device. Check current target-SDK requirement before release. Re-verify policy text at submission time; it changes.
 
 ## Listing
-Title "ZUNO: Screen Time Pet" (other apps use "Zuno"). Unique package id `com.<domain>.zuno.pet` — undecided, ask the owner. Screenshots from real device.
+Title "ZUNO: Screen Time Pet" (other apps use "Zuno"). Package id: dev placeholder `com.luqmankhokhar.zuno`; the real id (needs the owner's domain, not bought yet) must be fixed before first Play upload — it cannot change afterwards. Screenshots from real device.
 
 ## Signing / secrets
 Play App Signing. Keystore + passwords never in the repo, never printed; use local `keystore.properties` (git-ignored) / env vars.
