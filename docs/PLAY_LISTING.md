@@ -1,0 +1,52 @@
+# Play Store listing draft
+
+Status: DRAFT. Package id, policy URL and contact email are owner decisions (see bottom).
+
+## Title (30 max)
+ZUNO: Screen Time Pet
+
+## Short description (80 max)
+A tiny purple buddy walks over your apps and reacts to how you use your phone.
+
+## Full description
+Meet Zuno, a chubby little buddy who lives on top of your phone screen.
+
+He walks across your apps, hops when you tap him and falls when you drag him. And he feels how you use your phone:
+
+• Low battery? His antennae turn red and he slows down.
+• Up past midnight? He puts on a nightcap and yawns.
+• Hours of nonstop scrolling? He gets exhausted, then turns into a zombie.
+• Stayed under your daily goal? He glows, and you build a streak.
+
+Unlock outfits with healthy habits, never with money. Share your weekly story card: "Touch Grass Champion" or "Certified Doomscroller".
+
+PRIVATE BY DESIGN
+Everything stays on your phone. No account, no ads, no tracking. Zuno only sees how long you use apps, never what is inside them.
+
+PERMISSIONS, EXPLAINED
+• Display over other apps: so Zuno can walk on your screen.
+• Usage access: time per app only, to feel your screen time. Optional: Zuno works without it.
+• Notifications: shows how he feels.
+
+## Category / tags
+Lifestyle (or Health & Fitness). Tags: digital wellbeing, screen time, virtual pet.
+
+## Permission justifications (Play Console)
+- SYSTEM_ALERT_WINDOW: the pet character is drawn over other apps. This is the core feature. Window is pet-sized only, never full screen, never reads content.
+- PACKAGE_USAGE_STATS: foreground time per app to compute screen time and mood. On-device only. No content, no upload. App is fully usable if the user skips it.
+- FOREGROUND_SERVICE_SPECIAL_USE: continuous overlay pet. Subtype text in manifest: "Shows an animated pet character on top of other apps". Prepare a short screen recording showing the overlay pet + the persistent notification and the "Put him away" action.
+- POST_NOTIFICATIONS: the foreground-service status notification.
+- RECEIVE_BOOT_COMPLETED: only if boot restart is implemented (check manifest before declaring).
+
+## Data safety form
+Data collected: none. Data shared: none. Encrypted in transit: n/a (no network). Deletion: uninstall or clear storage.
+
+## Assets still needed
+Feature graphic 1024x500, 8 phone screenshots from a real device, 512x512 icon, privacy policy URL.
+
+## Owner decisions before first upload
+1. Real package id (needs a domain; cannot change after first upload). Dev placeholder: com.luqmankhokhar.zuno.
+2. Host docs/PRIVACY_POLICY.md at a public URL and fill the contact email.
+3. Generate the release keystore (keep it outside the repo, back it up) and fill keystore.properties.
+4. Enrol in Play App Signing.
+5. Verify current target SDK requirement and policy text at submission time.

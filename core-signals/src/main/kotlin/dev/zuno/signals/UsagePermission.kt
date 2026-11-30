@@ -21,4 +21,8 @@ object UsagePermission {
     }
 
     fun settingsIntent() = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+
+    /** API 29+ can jump straight to this app's switch; older versions show the full list. */
+    fun settingsIntent(pkg: String): Intent =
+        if (Build.VERSION.SDK_INT >= 29) settingsIntent().setData(android.net.Uri.parse("package:$pkg")) else settingsIntent()
 }

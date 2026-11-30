@@ -6,3 +6,8 @@ local.properties
 .kotlin/
 captures/
 .cxx/
+
+# Signing: never commit
+*.jks
+*.keystore
+keystore.properties
