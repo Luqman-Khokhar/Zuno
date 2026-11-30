@@ -43,6 +43,34 @@ class MoodResolverTest {
         assertEquals(Mood.Normal, mood(Signals(hour = 12), c))
     }
 
+    private fun use(contMin: Long, todayMin: Long = contMin) =
+        Signals(usage = Usage.Available(todayMin * 60_000L, contMin * 60_000L))
+
+    @Test
+    fun usageUnavailableIgnoresUsageRules() = assertEquals(Mood.Normal, mood(Signals(usage = Usage.Unavailable)))
+
+    @Test
+    fun escalationExhaustedThenZombie() {
+        assertEquals(Mood.Normal, mood(use(59, 59)))
+        assertEquals(Mood.Exhausted, mood(use(60)))
+        assertEquals(Mood.Exhausted, mood(use(179)))
+        assertEquals(Mood.Zombie, mood(use(180)))
+    }
+
+    @Test
+    fun sadWhenOverGoalButNotContinuous() {
+        assertEquals(Mood.Normal, mood(use(10, 180)))
+        assertEquals(Mood.Sad, mood(use(10, 181)))
+        assertEquals(Mood.Normal, mood(use(10, 200), BrainConfig(goalMin = 240)))
+    }
+
+    @Test
+    fun exhaustedBeatsSadAndNightBeatsZombie() {
+        assertEquals(Mood.Exhausted, mood(use(90, 300)))
+        assertEquals(Mood.Sleepy, mood(use(200).copy(hour = 2)))
+        assertEquals(Mood.LowBattery, mood(use(200).copy(batteryPct = 3)))
+    }
+
     @Test
     fun lowBatteryBeatsSleepy() = assertEquals(Mood.LowBattery, mood(Signals(batteryPct = 4, hour = 2)))
 }

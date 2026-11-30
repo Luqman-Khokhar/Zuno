@@ -32,7 +32,6 @@ class OverlayService : Service() {
     private var overlay: PetOverlay? = null
     private lateinit var bus: SignalBus
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val config = BrainConfig()
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -54,7 +53,7 @@ class OverlayService : Service() {
         }
         bus = SignalBus(this)
         overlay = PetOverlay(this).also { it.show() }
-        scope.launch { bus.signals.collect { overlay?.setMood(MoodResolver.resolve(it, config)) } }
+        scope.launch { bus.signals.collect { overlay?.setMood(MoodResolver.resolve(it, BrainConfig(goalMin = ZunoPrefs.goalMin(this@OverlayService)))) } }
         if (getSystemService(PowerManager::class.java).isInteractive) resumeAll()
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)

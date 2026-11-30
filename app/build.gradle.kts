@@ -26,4 +26,5 @@ kotlin {
 
 dependencies {
     implementation(project(":feature-overlay"))
+    implementation(project(":core-signals"))
 }
