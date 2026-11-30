@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily goal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3B1F6E}a:hover{color:#24124A}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.pet-idle{animation:bob 2.4s ease-in-out infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F6F1FF;font-family:'Nunito',sans-serif;color:#2A1B47;display:flex;flex-direction:column;padding:56px 28px 40px;gap:20px">
+<div style="display:flex;gap:6px" aria-label="Step 4 of 4">
+<div style="flex-grow:1;height:6px;border-radius:3px;background:#6A3FD0"></div>
+<div style="flex-grow:1;height:6px;border-radius:3px;background:#6A3FD0"></div>
+<div style="flex-grow:1;height:6px;border-radius:3px;background:#6A3FD0"></div>
+<div style="flex-grow:1;height:6px;border-radius:3px;background:#6A3FD0"></div>
+</div>
+<h1 style="margin:8px 0 0;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:30px;line-height:1.1">How much phone time is healthy for you?</h1>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+<img class="pet-idle" src="{{petSrc}}" alt="Your buddy reacting to the goal" style="width:160px;height:160px">
+<div style="font-weight:700;font-size:16px;text-align:center;min-height:24px">{{reaction}}</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px">
+<sc-for list="{{options}}" as="o" hint-placeholder-count="4">
+<button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">
+<span style="display:block;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:26px;line-height:1.1">{{o.label}}</span>
+<span style="display:block;font-size:13px;font-weight:600;margin-top:2px">{{o.sub}}</span>
+</button>
+</sc-for>
+</div>
+<div style="font-size:14px;color:#5A4B75;text-align:center">You can change this anytime in settings.</div>
+<div style="flex-grow:1"></div>
+<a href="06_live_on_phone.dc.html" style="width:100%;box-sizing:border-box;min-height:56px;display:flex;align-items:center;justify-content:center;background:#3B1F6E;color:#FFFFFF;border-radius:28px;font-weight:700;font-size:18px;text-decoration:none">Start living together</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { pick: '3h' }; }
+  renderVals() {
+    const list = [
+      { id: '2h', label: '2 h', sub: 'Strict', say: 'Wow, strong! I’ll get super fit.', src: '../../assets/characters/zuno/moods/normal.png' },
+      { id: '3h', label: '3 h', sub: 'Balanced', say: 'Perfect. Not too much, not too little.', src: '../../assets/characters/zuno/moods/normal.png' },
+      { id: '4h', label: '4 h', sub: 'Relaxed', say: 'Okay… but don’t make me a zombie.', src: '../../assets/characters/zuno/moods/zombie.png' },
+      { id: 'c', label: 'Custom', sub: 'Pick a time', say: 'You choose, I’ll follow.', src: '../../assets/characters/zuno/moods/normal.png' }
+    ];
+    const cur = list.find((x) => x.id === this.state.pick);
+    const base = "min-height:84px;border-radius:20px;font-family:'Nunito',sans-serif;cursor:pointer;padding:12px;text-align:left;";
+    return {
+      reaction: cur.say,
+      petSrc: cur.src,
+      options: list.map((x) => {
+        const on = x.id === this.state.pick;
+        return {
+          label: x.label, sub: x.sub, pressed: on ? 'true' : 'false',
+          style: base + (on ? 'background:#3B1F6E;color:#FFFFFF;border:2px solid #3B1F6E' : 'background:#FFFFFF;color:#2A1B47;border:2px solid #CDBAF5'),
+          pick: () => this.setState({ pick: x.id })
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

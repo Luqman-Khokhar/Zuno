@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Let him out</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3B1F6E}a:hover{color:#24124A}
+@keyframes push{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}
+@keyframes out{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-60px) scale(1.1)}100%{transform:translateY(0) scale(1)}}
+.pet-push{animation:push 1s ease-in-out infinite}
+.pet-out{animation:out .8s ease-out}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F6F1FF;font-family:'Nunito',sans-serif;color:#2A1B47;display:flex;flex-direction:column;padding:56px 28px 40px;gap:20px;position:relative;overflow:hidden">
+<div style="display:flex;gap:6px" aria-label="Step 2 of 4">
+<div style="flex-grow:1;height:6px;border-radius:3px;background:#6A3FD0"></div>
+<div style="flex-grow:1;height:6px;border-radius:3px;background:#6A3FD0"></div>
+<div style="flex-grow:1;height:6px;border-radius:3px;background:#E3D7FB"></div>
+<div style="flex-grow:1;height:6px;border-radius:3px;background:#E3D7FB"></div>
+</div>
+<sc-if value="{{waiting}}" hint-placeholder-val="{{ true }}">
+<div style="height:360px;border:3px dashed #B79CF0;border-radius:28px;background:#EEE5FF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">
+<div style="background:#FFFFFF;border:2px solid #2A1B47;border-radius:20px;padding:10px 16px;font-weight:700;font-size:16px;text-align:center;max-width:240px">Let me out! I want to live on your phone.</div>
+<img class="pet-push" src="../../assets/characters/zuno/moods/crying.png" alt="Your buddy pressing against the screen, about to cry" style="width:190px;height:190px">
+</div>
+</sc-if>
+<sc-if value="{{free}}" hint-placeholder-val="{{ false }}">
+<div style="height:360px;border-radius:28px;background:#FFF6DF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">
+<div style="background:#FFFFFF;border:2px solid #2A1B47;border-radius:20px;padding:10px 16px;font-weight:700;font-size:16px;text-align:center;max-width:240px">I'm free! Thank you!</div>
+<img class="pet-out" src="../../assets/characters/zuno/moods/normal.png" alt="Your buddy jumping out happily" style="width:190px;height:190px">
+</div>
+</sc-if>
+<h1 style="margin:4px 0 0;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:30px;line-height:1.1">Let him walk on your screen</h1>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#5A4B75">Android calls this "Display over other apps". He only uses it to walk, sit and play on top of your apps.</p>
+<div style="flex-grow:1"></div>
+<sc-if value="{{waiting}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{openSheet}}" style="width:100%;min-height:56px;border:0;background:#3B1F6E;color:#FFFFFF;border-radius:28px;font-family:'Nunito',sans-serif;font-weight:700;font-size:18px;cursor:pointer">Let him out</button>
+</sc-if>
+<sc-if value="{{free}}" hint-placeholder-val="{{ false }}">
+<a href="04_usage_access.dc.html" style="width:100%;box-sizing:border-box;min-height:56px;display:flex;align-items:center;justify-content:center;background:#3B1F6E;color:#FFFFFF;border-radius:28px;font-weight:700;font-size:18px;text-decoration:none">Continue</a>
+</sc-if>
+<sc-if value="{{sheet}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;top:0;width:390px;height:844px;background:rgba(20,12,36,.55);display:flex;align-items:flex-end">
+<div style="width:100%;background:#FFFFFF;border-radius:24px 24px 0 0;padding:24px 24px 36px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+<div style="font-size:13px;font-weight:700;color:#6B5C86">Android settings (preview)</div>
+<div style="font-size:20px;font-weight:700">Display over other apps</div>
+<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border:1px solid #E3D7FB;border-radius:14px;padding:0 16px">
+<span style="font-weight:700;font-size:16px">Allow ZUNO</span>
+<input type="checkbox" onChange="{{grant}}" style="width:28px;height:28px;accent-color:#6A3FD0">
+</label>
+<div style="font-size:13px;color:#6B5C86">Flip the switch, and he jumps out onto your home screen.</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { step: 'waiting' }; }
+  renderVals() {
+    const s = this.state.step;
+    return {
+      waiting: s !== 'free',
+      free: s === 'free',
+      sheet: s === 'sheet',
+      openSheet: () => this.setState({ step: 'sheet' }),
+      grant: () => setTimeout(() => this.setState({ step: 'free' }), 350)
+    };
+  }
+}
+</script>
+</body>
+</html>
