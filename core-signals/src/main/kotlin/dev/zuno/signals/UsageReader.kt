@@ -18,7 +18,8 @@ internal class UsageReader(private val ctx: Context) {
         ctx.packageManager.queryIntentActivities(home, 0).map { it.activityInfo.packageName }.toSet() + ctx.packageName
     }
 
-    fun sessionsToday(now: Long): List<Session> {
+    /** [perApp], when given, also receives foreground ms per package. */
+    fun sessionsToday(now: Long, perApp: MutableMap<String, Long>? = null): List<Session> {
         val dayStart = Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
         }.timeInMillis
@@ -30,14 +31,23 @@ internal class UsageReader(private val ctx: Context) {
             events.getNextEvent(e)
             when (e.eventType) {
                 RESUMED -> if (e.packageName !in ignored) open[e.packageName] = e.timeStamp
-                PAUSED -> open.remove(e.packageName)?.let { out.add(Session(it, e.timeStamp)) }
+                PAUSED -> open.remove(e.packageName)?.let {
+                    out.add(Session(it, e.timeStamp))
+                    perApp?.merge(e.packageName, e.timeStamp - it, Long::plus)
+                }
                 SCREEN_OFF -> {
-                    open.forEach { (_, start) -> out.add(Session(start, e.timeStamp)) }
+                    open.forEach { (pkg, start) ->
+                        out.add(Session(start, e.timeStamp))
+                        perApp?.merge(pkg, e.timeStamp - start, Long::plus)
+                    }
                     open.clear()
                 }
             }
         }
-        open.forEach { (_, start) -> out.add(Session(start, now)) }
+        open.forEach { (pkg, start) ->
+            out.add(Session(start, now))
+            perApp?.merge(pkg, now - start, Long::plus)
+        }
         return out
     }
 

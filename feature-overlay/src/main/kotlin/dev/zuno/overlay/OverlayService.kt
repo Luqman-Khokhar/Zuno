@@ -18,7 +18,10 @@ import android.os.IBinder
 import android.os.PowerManager
 import android.provider.Settings
 import dev.zuno.brain.BrainConfig
+import dev.zuno.brain.Mood
 import dev.zuno.brain.MoodResolver
+import dev.zuno.brain.Signals
+import dev.zuno.brain.Usage
 import dev.zuno.signals.SignalBus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -53,7 +56,13 @@ class OverlayService : Service() {
         }
         bus = SignalBus(this)
         overlay = PetOverlay(this).also { it.show() }
-        scope.launch { bus.signals.collect { overlay?.setMood(MoodResolver.resolve(it, BrainConfig(goalMin = ZunoPrefs.goalMin(this@OverlayService)))) } }
+        scope.launch {
+            bus.signals.collect {
+                val mood = MoodResolver.resolve(it, BrainConfig(goalMin = ZunoPrefs.goalMin(this@OverlayService)))
+                overlay?.setMood(mood)
+                updateNotification(it, mood)
+            }
+        }
         if (getSystemService(PowerManager::class.java).isInteractive) resumeAll()
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
@@ -97,11 +106,23 @@ class OverlayService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun startAsForeground() {
-        val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Zuno", NotificationManager.IMPORTANCE_LOW),
-        )
+    private var lastNotifText = ""
+
+    private fun updateNotification(s: Signals, mood: Mood) {
+        val title = getString(R.string.notif_title, ZunoPrefs.name(this), getString(moodWordRes(mood)))
+        val u = s.usage
+        val body = if (u is Usage.Available) {
+            val min = (u.todayMs / 60_000L).toInt()
+            getString(R.string.notif_body_usage, "${min / 60}h ${min % 60}m", s.batteryPct)
+        } else {
+            getString(R.string.notif_body_battery, s.batteryPct)
+        }
+        if (title + body == lastNotifText) return
+        lastNotifText = title + body
+        getSystemService(NotificationManager::class.java).notify(NOTIF_ID, buildNotification(title, body))
+    }
+
+    private fun buildNotification(title: String, text: String): Notification {
         val open = packageManager.getLaunchIntentForPackage(packageName)?.let {
             PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE)
         }
@@ -110,14 +131,22 @@ class OverlayService : Service() {
             Intent(this, OverlayService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        val n = Notification.Builder(this, CHANNEL_ID)
+        return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_zuno)
-            .setContentTitle("Zuno is out")
-            .setContentText("Walking on your screen")
+            .setContentTitle(title)
+            .setContentText(text)
             .setOngoing(true)
             .setContentIntent(open)
-            .addAction(Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_stat_zuno), "Put him away", stop).build())
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_stat_zuno), getString(R.string.notif_action_stop), stop).build())
             .build()
+    }
+
+    private fun startAsForeground() {
+        val nm = getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_ID, getString(R.string.notif_channel), NotificationManager.IMPORTANCE_LOW),
+        )
+        val n = buildNotification(getString(R.string.notif_title, ZunoPrefs.name(this), getString(moodWordRes(Mood.Normal))), getString(R.string.notif_body_starting))
         if (Build.VERSION.SDK_INT >= 34) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         else startForeground(NOTIF_ID, n)
     }

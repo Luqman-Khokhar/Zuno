@@ -18,6 +18,8 @@ Android overlay pet (Kotlin native, min SDK 26) that lives on top of the phone s
 - Mood priority order (proposal in zuno-brain).
 - Gradle project created (AGP 8.12, Kotlin 2.1.20, Gradle 8.14.3). M3 code written (UsageMath + UsageReader, exhausted/zombie/sad moods, goal prefs, usage-access button; crying/angry/shake not built; exhausted+sad have no art so use walk sheet). M2 code written (core-signals SignalBus, MoodResolver low-battery/sleepy, mood stills; overheat/charging art not done; priority low-batt > sleepy > normal still unconfirmed). M1 code written: :core-brain (PetMotion + tests), :feature-overlay, :app. Not yet verified on a device; M1 not done until then + checker agent.
 
+- M4 code written on feature/m4-app-ui: :feature-app-ui (Compose onboarding 5 steps, Home/Closet/Share tabs, Settings, OEM guide), live notification text, PetStats (+tests), top-3 apps. Builds + unit tests pass; NOT run on a device. Deferred: Share export (needs :data history, M5), streak/unlock logic (M5), closet outfit art, settings size/speed/sleep-hours/ignored-apps, OEM heartbeat detection, notification face icon, DataStore move (still SharedPreferences). OEM intents unverified per brand.
+
 ## Done criteria per milestone
 M1: overlay permission, foreground service, pet-sized overlay, walk sheet playing, walks + turns at edges, tap bounce, drag+gravity, tested on a low-end device.
 M2: battery/time signals -> moods. M3: usage + escalation + goal. M4: onboarding + 3 tabs + notification + OEM guide. M5: share card, streaks/unlocks, privacy policy, Play listing.

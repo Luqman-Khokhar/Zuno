@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
@@ -27,4 +28,5 @@ kotlin {
 dependencies {
     implementation(project(":feature-overlay"))
     implementation(project(":core-signals"))
+    implementation(project(":feature-app-ui"))
 }

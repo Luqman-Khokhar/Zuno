@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mood_word_normal">happy</string>
+    <string name="mood_word_low_battery">drained</string>
+    <string name="mood_word_sleepy">sleepy</string>
+    <string name="mood_word_exhausted">exhausted</string>
+    <string name="mood_word_zombie">like a zombie</string>
+    <string name="mood_word_sad">sad</string>
+    <string name="notif_title">%1$s is %2$s</string>
+    <string name="notif_body_usage">Today %1$s · Battery %2$d%%</string>
+    <string name="notif_body_battery">Battery %1$d%%</string>
+    <string name="notif_body_starting">Walking on your screen</string>
+    <string name="notif_action_stop">Put him away</string>
+    <string name="notif_channel">Zuno</string>
+</resources>
