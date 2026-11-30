@@ -1,0 +1,140 @@
+{
+  "image": "walk_sheet.png",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "frameCount": 16,
+  "facing": "right",
+  "fps": 18,
+  "loop": true,
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 55
+    },
+    {
+      "index": 1,
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 55
+    },
+    {
+      "index": 2,
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 55
+    },
+    {
+      "index": 3,
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 55
+    },
+    {
+      "index": 4,
+      "x": 1024,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 55
+    },
+    {
+      "index": 5,
+      "x": 1280,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 55
+    },
+    {
+      "index": 6,
+      "x": 1536,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 55
+    },
+    {
+      "index": 7,
+      "x": 1792,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 55
+    },
+    {
+      "index": 8,
+      "x": 2048,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 55
+    },
+    {
+      "index": 9,
+      "x": 2304,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 55
+    },
+    {
+      "index": 10,
+      "x": 2560,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 55
+    },
+    {
+      "index": 11,
+      "x": 2816,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 55
+    },
+    {
+      "index": 12,
+      "x": 3072,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 55
+    },
+    {
+      "index": 13,
+      "x": 3328,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 55
+    },
+    {
+      "index": 14,
+      "x": 3584,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 55
+    },
+    {
+      "index": 15,
+      "x": 3840,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 55
+    }
+  ],
+  "notes": "Character occupies roughly x 79-180, y 37-223 inside each 256 cell; feet baseline ~y 221. Flip horizontally to walk left."
+}

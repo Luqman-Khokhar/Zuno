@@ -24,11 +24,14 @@ bg #F6F1FF | ink #2A1B47 | muted #5A4B75 / #6B5C86 | primary btn #3B1F6E | accen
 ## Copy rules
 App name shows as ZUNO (design has [APP NAME] placeholder). Store title "ZUNO: Screen Time Pet". Privacy line: he sees time per app, never content, all data stays on the phone. Usage-access step always has "Later". Closet items unlock by habits, never payment.
 
+## Decided
+- Low-battery threshold is **dynamic (user setting), default 5%**. Overrides the <15% in the handoff table.
+- No domain yet. Dev `applicationId` placeholder `com.luqmankhokhar.zuno`; real id chosen at production time.
+
 ## Open conflicts to confirm with owner (do not silently pick)
-1. Low-battery mood <15% (table) vs slow/yawn <20% and panic <5% (reaction catalogue).
-2. Mood priority when signals overlap (proposed in zuno-brain).
-3. Package id / domain: not decided (com.<domain>.zuno.pet).
-4. Design sample data: "Day 6 together" vs "4-day streak" — sample data only.
+1. Mood priority when signals overlap (proposed in zuno-brain).
+2. Slow/yawn tier (<20%) from the reaction catalogue: keep as configurable or drop.
+3. Design sample data: "Day 6 together" vs "4-day streak" — sample data only.
 
 ## Owner context
 Luqman: full-stack (React/RN/MERN), new to native Kotlin and game dev. Explain an Android concept in 1-2 lines the first time it appears. Budget phones (Infinix, Tecno, Xiaomi, Oppo, Vivo); modest laptop, keep builds light.

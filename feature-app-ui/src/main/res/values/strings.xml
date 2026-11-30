@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ZUNO</string>
+    <string name="step_of">Step %1$d of 4</string>
+    <string name="tap_pet">Tap your buddy</string>
+    <string name="alt_buddy">Your purple buddy</string>
+
+    <!-- Welcome -->
+    <string name="welcome_h1">A tiny buddy who lives on your phone</string>
+    <string name="welcome_sub">He walks over your apps and feels how you use your phone.</string>
+    <string name="welcome_cta">Meet your buddy</string>
+    <string name="welcome_taps">Tap him · %1$d taps</string>
+    <string name="welcome_line_1">Hi! I want to live on your phone.</string>
+    <string name="welcome_line_2">Hehe, that tickles!</string>
+    <string name="welcome_line_3">Again! Again!</string>
+    <string name="welcome_line_4">Okay okay, I like you.</string>
+
+    <!-- Name -->
+    <string name="name_h1">What will you call him?</string>
+    <string name="name_label">Name</string>
+    <string name="name_hi">Hi, I’m %1$s!</string>
+    <string name="name_cta">That\'s his name</string>
+
+    <!-- Overlay permission -->
+    <string name="overlay_h1">Let him walk on your screen</string>
+    <string name="overlay_body">Android calls this "Display over other apps". He only uses it to walk, sit and play on top of your apps.</string>
+    <string name="overlay_waiting_say">Let me out! I want to live on your phone.</string>
+    <string name="overlay_free_say">I\'m free! Thank you!</string>
+    <string name="overlay_cta">Let him out</string>
+    <string name="overlay_continue">Continue</string>
+    <string name="overlay_not_granted">Permission not on yet. Flip the switch for ZUNO, then come back.</string>
+
+    <!-- Usage access -->
+    <string name="usage_say">I get sad when you scroll too much. Let me feel it?</string>
+    <string name="usage_h1">Connect his feelings to your phone</string>
+    <string name="usage_healthy">Healthy day</string>
+    <string name="usage_scrolling">3h scrolling</string>
+    <string name="usage_night">2 AM phone</string>
+    <string name="usage_privacy">He only sees how long you use apps, never what\'s inside them. Everything stays on your phone.</string>
+    <string name="usage_cta">Connect feelings</string>
+    <string name="usage_later">Later</string>
+    <string name="usage_connected">Feelings connected</string>
+
+    <!-- Goal -->
+    <string name="goal_h1">How much phone time is healthy for you?</string>
+    <string name="goal_2h">2 h</string>
+    <string name="goal_2h_sub">Strict</string>
+    <string name="goal_3h">3 h</string>
+    <string name="goal_3h_sub">Balanced</string>
+    <string name="goal_4h">4 h</string>
+    <string name="goal_4h_sub">Relaxed</string>
+    <string name="goal_custom">Custom</string>
+    <string name="goal_custom_sub">Pick a time</string>
+    <string name="goal_say_2h">Wow, strong! I’ll get super fit.</string>
+    <string name="goal_say_3h">Perfect. Not too much, not too little.</string>
+    <string name="goal_say_4h">Okay… but don’t make me a zombie.</string>
+    <string name="goal_say_custom">You choose, I’ll follow.</string>
+    <string name="goal_change_later">You can change this anytime in settings.</string>
+    <string name="goal_cta">Start living together</string>
+    <string name="goal_custom_label">Hours per day</string>
+    <string name="goal_value">%1$d h %2$02d m</string>
+    <string name="goal_minus">Less time</string>
+    <string name="goal_plus">More time</string>
+
+    <!-- Tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_closet">Closet</string>
+    <string name="tab_share">Share</string>
+    <string name="nav_main">Main</string>
+
+    <!-- Home -->
+    <string name="home_day_together">Day %1$d together</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_feeling">Feeling %1$s</string>
+    <string name="home_preview_hint">Tap him to preview moods</string>
+    <string name="home_preview_active">Previewing · tap again to cycle</string>
+    <string name="home_pet_alt">%1$s feeling %2$s</string>
+    <string name="home_preview_desc">Tap to preview another mood</string>
+    <string name="stat_mood">Mood</string>
+    <string name="stat_energy">Energy</string>
+    <string name="stat_health">Health</string>
+    <string name="home_screen_time">Screen time today</string>
+    <string name="home_goal">Goal %1$s</string>
+    <string name="home_time_value">%1$dh %2$02dm</string>
+    <string name="home_no_usage_title">Usage access is off</string>
+    <string name="home_no_usage_body">Connect it so %1$s can feel your screen time.</string>
+    <string name="home_no_usage_cta">Connect feelings</string>
+    <string name="home_apps_loading">Reading your apps…</string>
+    <string name="home_apps_empty">No app has run for a full minute yet today.</string>
+    <string name="home_apps_error">Couldn\'t read app usage.</string>
+    <string name="home_apps_retry">Retry</string>
+    <string name="home_apps_partial">Top 3 apps only</string>
+    <string name="home_streak_title">%1$d-day streak</string>
+    <string name="home_streak_more">%1$d more days under goal to evolve</string>
+    <string name="home_streak_done">Strong streak. Keep going!</string>
+    <string name="home_streak_empty_title">No streak yet</string>
+    <string name="home_streak_empty_body">Stay under goal and your streak starts here.</string>
+    <string name="home_pet_off_title">%1$s is inside</string>
+    <string name="home_pet_off_body">He is not walking on your screen right now.</string>
+    <string name="home_pet_off_cta">Let him out</string>
+    <string name="home_oem_title">Keep him alive in the background</string>
+    <string name="home_oem_body">Some phones stop apps after a while. Two quick switches fix it.</string>
+    <string name="home_oem_cta">Show me</string>
+
+    <!-- Mood reasons -->
+    <string name="why_normal">You took good breaks today. Antennae are glowing yellow.</string>
+    <string name="why_low_battery">Battery is at %1$d%%. His antennae turned red. Plug in soon!</string>
+    <string name="why_sleepy">It’s past midnight. He put on his nightcap.</string>
+    <string name="why_exhausted">An hour or more without a break. He is out of breath.</string>
+    <string name="why_zombie">3h of nonstop scrolling. His brain is mush.</string>
+    <string name="why_sad">You are over your daily goal. He misses you.</string>
+
+    <!-- Closet -->
+    <string name="closet_h1">Closet</string>
+    <string name="closet_wearing">Wearing: %1$s</string>
+    <string name="closet_wearing_none">nothing yet</string>
+    <string name="closet_sub">Unlocked by healthy habits, never by paying.</string>
+    <string name="closet_items">Items</string>
+    <string name="closet_count">%1$d of 8 unlocked</string>
+    <string name="closet_locked">Locked · %1$s</string>
+    <string name="closet_art_note">Outfit art is coming; your pick is saved.</string>
+    <string name="item_none">Nothing</string>
+    <string name="item_none_note">Just him</string>
+    <string name="item_cap">Nightcap</string>
+    <string name="item_band">Headband</string>
+    <string name="item_unlocked">Unlocked</string>
+    <string name="item_shades">Sunglasses</string>
+    <string name="item_shades_req">7-day streak</string>
+    <string name="item_scarf">Scarf</string>
+    <string name="item_scarf_req">10 days on goal</string>
+    <string name="item_hoodie">Hoodie</string>
+    <string name="item_hoodie_req">5 early nights</string>
+    <string name="item_crown">Crown</string>
+    <string name="item_crown_req">30-day streak</string>
+    <string name="item_eid">Eid outfit</string>
+    <string name="item_eid_req">Festival special</string>
+    <string name="item_cape">Cape</string>
+    <string name="item_cape_req">Evolve once</string>
+
+    <!-- Share -->
+    <string name="share_h1">Your week</string>
+    <string name="share_preview_group">Preview week</string>
+    <string name="share_good">Good week</string>
+    <string name="share_rough">Rough week</string>
+    <string name="share_card_head">BUDDY\'S WEEK</string>
+    <string name="share_card_foot">ZUNO · get your own buddy</string>
+    <string name="share_good_title">Touch Grass Champion</string>
+    <string name="share_good_line">Under goal 6 of 7 days. Buddy is glowing.</string>
+    <string name="share_bad_title">Certified Doomscroller</string>
+    <string name="share_bad_line">Over goal 5 of 7 days. Buddy went full zombie.</string>
+    <string name="share_stat_avg">daily avg</string>
+    <string name="share_stat_days">days on goal</string>
+    <string name="share_stat_streak">day streak</string>
+    <string name="share_btn_share">Share to story</string>
+    <string name="share_btn_save">Save</string>
+    <string name="share_real_good">Under goal %1$d of %2$d days. Buddy is glowing.</string>
+    <string name="share_real_bad">Over goal %1$d of %2$d days. Buddy went full zombie.</string>
+    <string name="share_saved">Saved to Pictures/ZUNO</string>
+    <string name="share_save_failed">Couldn\'t save the card. Try Share instead.</string>
+    <string name="share_chooser">Share your week</string>
+    <string name="share_h_dur">%1$dh %2$02dm</string>
+    <string name="share_sample">Sample card. Your real weekly card unlocks after your first full week.</string>
+
+    <!-- Settings -->
+    <string name="settings_h1">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_name">His name</string>
+    <string name="settings_goal">Daily goal</string>
+    <string name="settings_pet">Show him on screen</string>
+    <string name="settings_usage">Usage access</string>
+    <string name="settings_usage_on">Connected</string>
+    <string name="settings_usage_off">Not connected</string>
+    <string name="settings_connect">Connect</string>
+    <string name="settings_oem">Background survival guide</string>
+    <string name="settings_oem_sub">Autostart and battery switches for your phone</string>
+    <string name="settings_overlay_missing">Display over other apps is off.</string>
+    <string name="settings_grant">Allow</string>
+
+    <!-- OEM guide -->
+    <string name="oem_h1">Keep him alive</string>
+    <string name="oem_intro">Some phones stop background apps to save battery. If %1$s disappears, fix it here. It takes a minute.</string>
+    <string name="oem_brand">Detected: %1$s</string>
+    <string name="oem_step_autostart">Turn on Autostart (or "Allow background activity") for ZUNO.</string>
+    <string name="oem_step_battery">Set ZUNO battery to "No restrictions" (not "Optimised").</string>
+    <string name="oem_step_lock">Lock ZUNO in the recent apps list so cleaners skip it.</string>
+    <string name="oem_open_autostart">Open autostart</string>
+    <string name="oem_open_battery">Open battery settings</string>
+    <string name="oem_open_app">Open app info</string>
+    <string name="oem_done">Done, take me home</string>
+    <string name="oem_skip">Maybe later</string>
+    <string name="oem_unverified">Screen names change between phone versions. If a button opens the wrong page, use App info.</string>
+</resources>
