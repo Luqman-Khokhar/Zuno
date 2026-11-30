@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import dev.zuno.signals.UsagePermission
 
 @Composable
-fun SettingsScreen(vm: AppViewModel, ui: UiState, onBack: () -> Unit, onOem: () -> Unit) {
+fun SettingsScreen(vm: AppViewModel, ui: UiState, onBack: () -> Unit, onOem: () -> Unit, onPermissions: () -> Unit) {
     val ctx = LocalContext.current
     BackHandler(onBack = onBack)
     var name by rememberSaveable { mutableStateOf(ui.name) }
@@ -90,27 +90,17 @@ fun SettingsScreen(vm: AppViewModel, ui: UiState, onBack: () -> Unit, onOem: () 
                     checked = ui.petOut,
                     onCheckedChange = { want ->
                         if (want && !ui.overlayGranted) {
-                            ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}")))
+                            PermissionLinks.openOverlay(ctx)
                         } else vm.setPetOut(want)
                     },
                     colors = SwitchDefaults.colors(checkedTrackColor = ZunoColors.Accent),
                 )
             }
         }
-        if (!ui.overlayGranted) Text(stringResource(R.string.settings_overlay_missing), style = body(13, 700, ZunoColors.Accent))
-
-        Card {
+        Card(Modifier.clickable(role = Role.Button, onClick = onPermissions)) {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.settings_usage), style = body(15, 700))
-                    Text(
-                        stringResource(if (ui.usageGranted) R.string.settings_usage_on else R.string.settings_usage_off),
-                        style = body(13, 400, ZunoColors.Muted),
-                    )
-                }
-                if (!ui.usageGranted) TextButton(onClick = { ctx.startActivity(UsagePermission.settingsIntent()) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.settings_connect), style = body(15, 700, ZunoColors.Primary))
-                }
+                Text(stringResource(R.string.settings_permissions), style = body(15, 700), modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.settings_permissions_count, permissionsOn(ui)), style = body(13, 700, ZunoColors.Accent))
             }
         }
 

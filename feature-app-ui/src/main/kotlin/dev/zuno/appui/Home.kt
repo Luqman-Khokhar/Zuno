@@ -88,7 +88,7 @@ fun HomeTab(vm: AppViewModel, ui: UiState, s: Signals, onSettings: () -> Unit, o
 
         if (!ui.petOut) PetInsideCard(ui, onOut = {
             if (ui.overlayGranted) vm.setPetOut(true)
-            else ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}")))
+            else PermissionLinks.openOverlay(ctx)
         })
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -176,7 +176,7 @@ private fun ScreenTimeCard(vm: AppViewModel, ui: UiState, s: Signals) {
             if (!ui.usageGranted || u !is Usage.Available) {
                 Text(stringResource(R.string.home_no_usage_title), style = display(22))
                 Text(stringResource(R.string.home_no_usage_body, ui.name), style = body(14, 400, ZunoColors.Muted))
-                TextButton(onClick = { ctx.startActivity(UsagePermission.settingsIntent()) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                TextButton(onClick = { PermissionLinks.openUsage(ctx) }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.home_no_usage_cta), style = body(15, 700, ZunoColors.Primary))
                 }
                 return@Column

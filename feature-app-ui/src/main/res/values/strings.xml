@@ -176,6 +176,21 @@
     <string name="settings_overlay_missing">Display over other apps is off.</string>
     <string name="settings_grant">Allow</string>
 
+    <!-- Permissions -->
+    <string name="perm_h1">Permissions</string>
+    <string name="perm_intro">Everything ZUNO needs, in one place. Tap a switch and we take you straight to ZUNO\'s page in system settings.</string>
+    <string name="perm_overlay">Display over apps</string>
+    <string name="perm_overlay_why">Lets him walk on top of your apps.</string>
+    <string name="perm_usage">Usage access</string>
+    <string name="perm_usage_why">Time per app only, never content. Stays on your phone.</string>
+    <string name="perm_notif">Notifications</string>
+    <string name="perm_notif_why">Shows how he feels in the status bar.</string>
+    <string name="perm_battery">Run in background</string>
+    <string name="perm_battery_why">Stops your phone from putting him to sleep.</string>
+    <string name="perm_note">Android only lets you turn these on or off in system settings, so the switches open the right page and update when you come back.</string>
+    <string name="settings_permissions">Permissions</string>
+    <string name="settings_permissions_count">%1$d of 4 on</string>
+
     <!-- OEM guide -->
     <string name="oem_h1">Keep him alive</string>
     <string name="oem_intro">Some phones stop background apps to save battery. If %1$s disappears, fix it here. It takes a minute.</string>

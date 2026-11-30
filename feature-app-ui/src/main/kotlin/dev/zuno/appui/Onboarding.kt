@@ -78,10 +78,10 @@ fun Onboarding(vm: AppViewModel, ui: UiState, onFinish: () -> Unit) {
             0 -> Welcome(onNext = { step = 1 })
             1 -> NameStep(name, { name = it.take(14) }, onNext = { vm.setName(name); step = 2 })
             2 -> OverlayStep(granted = ui.overlayGranted, onAsk = {
-                ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}")))
+                PermissionLinks.openOverlay(ctx)
             }, onNext = { step = 3 })
             3 -> UsageStep(granted = ui.usageGranted, onConnect = {
-                ctx.startActivity(UsagePermission.settingsIntent())
+                PermissionLinks.openUsage(ctx)
             }, onNext = { step = 4 })
             else -> GoalStep(ui.goalMin, onPick = vm::setGoal, name = name, onNext = onFinish)
         }

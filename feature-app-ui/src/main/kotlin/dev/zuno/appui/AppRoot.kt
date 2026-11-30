@@ -41,7 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zuno.overlay.OverlayService
 import dev.zuno.overlay.ZunoPrefs
 
-private enum class Overlay { None, Settings, Oem }
+private enum class Overlay { None, Settings, Oem, Permissions }
 
 @Composable
 fun AppRoot(vm: AppViewModel) {
@@ -67,7 +67,8 @@ fun AppRoot(vm: AppViewModel) {
                 ) notif.launch(Manifest.permission.POST_NOTIFICATIONS) else complete()
             })
             overlay == Overlay.Oem -> OemGuide(ui.name) { overlay = Overlay.None }
-            overlay == Overlay.Settings -> SettingsScreen(vm, ui, onBack = { overlay = Overlay.None }, onOem = { overlay = Overlay.Oem })
+            overlay == Overlay.Permissions -> PermissionsScreen(ui, onBack = { overlay = Overlay.Settings })
+            overlay == Overlay.Settings -> SettingsScreen(vm, ui, onBack = { overlay = Overlay.None }, onOem = { overlay = Overlay.Oem }, onPermissions = { overlay = Overlay.Permissions })
             else -> Column(Modifier.fillMaxSize()) {
                 Column(Modifier.weight(1f).fillMaxWidth().statusBarsPadding().verticalScroll(rememberScrollState()).padding(top = 20.dp, bottom = 12.dp)) {
                     when (tab) {
