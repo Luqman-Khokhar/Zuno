@@ -11,11 +11,12 @@ Android overlay pet (Kotlin native, min SDK 26) that lives on top of the phone s
 - Repo: github.com/Luqman-Khokhar/Zuno, main has first commit. Working branch: feature/project-setup.
 - UI spec = docs/design-screens (rebuild in Compose). Art = assets/characters/zuno.
 
+- Package id: no domain yet. Dev placeholder `com.luqmankhokhar.zuno` (set `applicationId` once, change before production release; keep code namespace separate so the swap is cheap).
+- Low-battery threshold is user-configurable (settings), default 5%. Not a fixed constant; lives in brain config + DataStore. Catalogue tiers (<20% slow/yawn, <5% panic) become configurable offsets or are dropped; confirm when building M2.
+
 ## Open (ask owner)
-- Package id / domain.
-- Low-battery threshold: <15% (table) vs <20%/<5% (catalogue).
 - Mood priority order (proposal in zuno-brain).
-- Gradle project not created yet.
+- Gradle project created (AGP 8.12, Kotlin 2.1.20, Gradle 8.14.3). M1 code written: :core-brain (PetMotion + tests), :feature-overlay, :app. Not yet verified on a device; M1 not done until then + checker agent.
 
 ## Done criteria per milestone
 M1: overlay permission, foreground service, pet-sized overlay, walk sheet playing, walks + turns at edges, tap bounce, drag+gravity, tested on a low-end device.
