@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Closet tab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3B1F6E}a:hover{color:#24124A}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.pet-idle{animation:bob 2.4s ease-in-out infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F6F1FF;font-family:'Nunito',sans-serif;color:#2A1B47;display:flex;flex-direction:column">
+<div style="flex-grow:1;display:flex;flex-direction:column;gap:14px;padding:36px 20px 12px;min-height:0">
+<div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:28px;line-height:1.1">Closet</div>
+<div style="background:#FFFFFF;border-radius:24px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:6px">
+<img class="pet-idle" src="{{src}}" alt="Buddy trying on {{wearing}}" style="width:170px;height:170px">
+<div style="font-weight:700;font-size:15px">Wearing: {{wearing}}</div>
+<div style="font-size:13px;color:#5A4B75">Unlocked by healthy habits, never by paying.</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:baseline">
+<div style="font-weight:800;font-size:16px">Items</div>
+<div style="font-size:13px;color:#5A4B75">{{count}} of 8 unlocked</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:10px">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="9">
+<button onClick="{{it.pick}}" aria-pressed="{{it.pressed}}" style="{{it.style}}">
+<span style="display:block;font-weight:800;font-size:14px">{{it.name}}</span>
+<span style="display:block;font-size:12px;font-weight:600;margin-top:4px">{{it.note}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+<nav aria-label="Main" style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));background:#FFFFFF;border-top:1px solid #E3D7FB;padding:8px 8px 20px">
+<a href="07_home_tab.dc.html" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:#6B5C86;font-weight:700;font-size:12px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>Home</a>
+<a href="08_closet_tab.dc.html" aria-current="page" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:#3B1F6E;font-weight:800;font-size:12px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3l4 3 4-3 5 4-3 3v10H6V10L3 7z"></path></svg>Closet</a>
+<a href="09_share_tab.dc.html" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:#6B5C86;font-weight:700;font-size:12px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>Share</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { pick: 'none' }; }
+  renderVals() {
+    const L = [
+      { id: 'none', name: 'Nothing', note: 'Just him', open: true, src: '../../assets/characters/zuno/moods/normal.png' },
+      { id: 'cap', name: 'Nightcap', note: 'Unlocked', open: true, src: '../../assets/characters/zuno/moods/sleepy.png' },
+      { id: 'band', name: 'Headband', note: 'Unlocked', open: true, src: '../../assets/characters/zuno/moods/normal.png' },
+      { id: 'shades', name: 'Sunglasses', note: '7-day streak', open: false },
+      { id: 'scarf', name: 'Scarf', note: '10 days on goal', open: false },
+      { id: 'hoodie', name: 'Hoodie', note: '5 early nights', open: false },
+      { id: 'crown', name: 'Crown', note: '30-day streak', open: false },
+      { id: 'eid', name: 'Eid outfit', note: 'Festival special', open: false },
+      { id: 'cape', name: 'Cape', note: 'Evolve once', open: false }
+    ];
+    const cur = L.find((x) => x.id === this.state.pick);
+    const base = "min-height:92px;border-radius:18px;padding:10px 8px;font-family:'Nunito',sans-serif;cursor:pointer;text-align:center;";
+    return {
+      wearing: cur.name === 'Nothing' ? 'nothing yet' : cur.name.toLowerCase(),
+      src: cur.src,
+      count: L.filter((x) => x.open).length - 1,
+      items: L.map((x) => {
+        const on = x.id === this.state.pick;
+        const style = base + (on ? 'background:#3B1F6E;color:#FFFFFF;border:2px solid #3B1F6E'
+          : x.open ? 'background:#FFFFFF;color:#2A1B47;border:2px solid #CDBAF5'
+          : 'background:#EEE5FF;color:#5A4B75;border:2px dashed #B79CF0;cursor:not-allowed');
+        return { name: x.name, note: x.open ? x.note : 'Locked · ' + x.note, pressed: on ? 'true' : 'false', style,
+          pick: () => { if (x.open) this.setState({ pick: x.id }); } };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

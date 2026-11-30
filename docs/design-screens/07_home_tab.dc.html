@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home tab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3B1F6E}a:hover{color:#24124A}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.pet-idle{animation:bob 2.4s ease-in-out infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F6F1FF;font-family:'Nunito',sans-serif;color:#2A1B47;display:flex;flex-direction:column">
+<div style="flex-grow:1;display:flex;flex-direction:column;gap:14px;padding:36px 20px 12px;min-height:0">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div>
+<div style="font-size:13px;font-weight:700;color:#5A4B75">Day 6 together</div>
+<div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:28px;line-height:1.1">Buddy</div>
+</div>
+<button aria-label="Settings" style="width:44px;height:44px;border-radius:22px;border:0;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1B47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+</button>
+</div>
+<div style="background:#FFFFFF;border-radius:24px;padding:14px 16px;display:flex;align-items:center;gap:12px">
+<button onClick="{{next}}" aria-label="Tap to preview another mood" style="background:#F6F1FF;border:0;border-radius:20px;padding:4px;cursor:pointer;flex-shrink:0">
+<img class="pet-idle" src="{{src}}" alt="Buddy feeling {{word}}" style="width:120px;height:120px;display:block">
+</button>
+<div style="display:flex;flex-direction:column;gap:8px;flex-grow:1;min-width:0">
+<div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:22px;line-height:1.1">Feeling {{word}}</div>
+<div style="font-size:14px;line-height:1.4;color:#5A4B75">{{why}}</div>
+<div style="font-size:12px;font-weight:700;color:#6A3FD0">Tap him to preview moods</div>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:10px">
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="3">
+<div style="background:#FFFFFF;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:13px;font-weight:700">{{s.label}}</div>
+<div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:24px;line-height:1">{{s.val}}</div>
+<div style="height:8px;border-radius:4px;background:#EEE5FF"><div style="height:8px;border-radius:4px;width:{{s.pct}};background:{{s.color}}"></div></div>
+</div>
+</sc-for>
+</div>
+<div style="background:#FFFFFF;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:baseline">
+<div style="font-weight:700;font-size:15px">Screen time today</div>
+<div style="font-size:13px;color:#5A4B75">Goal 3h</div>
+</div>
+<div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:30px;line-height:1">{{time}}</div>
+<div style="height:12px;border-radius:6px;background:#EEE5FF"><div style="height:12px;border-radius:6px;width:{{timePct}};background:#3B1F6E"></div></div>
+<div style="display:flex;flex-direction:column;gap:6px;margin-top:2px">
+<sc-for list="{{apps}}" as="a" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:10px;font-size:14px">
+<div style="width:24px;height:24px;border-radius:7px;background:{{a.color}}"></div>
+<div style="flex-grow:1;font-weight:600">{{a.name}}</div>
+<div style="font-weight:700">{{a.t}}</div>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="background:#FFF6DF;border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:12px">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B26A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5"></path></svg>
+<div style="flex-grow:1"><div style="font-weight:700;font-size:15px">4-day streak</div><div style="font-size:13px;color:#5A4B75">3 more days under goal to evolve</div></div>
+</div>
+</div>
+<nav aria-label="Main" style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));background:#FFFFFF;border-top:1px solid #E3D7FB;padding:8px 8px 20px">
+<a href="07_home_tab.dc.html" aria-current="page" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:#3B1F6E;font-weight:800;font-size:12px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>Home</a>
+<a href="08_closet_tab.dc.html" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:#6B5C86;font-weight:700;font-size:12px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3l4 3 4-3 5 4-3 3v10H6V10L3 7z"></path></svg>Closet</a>
+<a href="09_share_tab.dc.html" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:#6B5C86;font-weight:700;font-size:12px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>Share</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { i: 0 }; }
+  renderVals() {
+    const M = [
+      { word: 'happy', why: 'You took good breaks today. Antennae are glowing yellow.', src: '../../assets/characters/zuno/moods/normal.png', st: [82, 76, 88], time: '1h 42m', pct: 57 },
+      { word: 'drained', why: 'Battery is at 8%. His antennae turned red. Plug in soon!', src: '../../assets/characters/zuno/moods/low_battery.png', st: [60, 8, 85], time: '2h 10m', pct: 72 },
+      { word: 'sleepy', why: 'It’s past midnight. He put on his nightcap.', src: '../../assets/characters/zuno/moods/sleepy.png', st: [55, 30, 80], time: '2h 35m', pct: 86 },
+      { word: 'like a zombie', why: '3h of nonstop scrolling. His brain is mush.', src: '../../assets/characters/zuno/moods/zombie.png', st: [18, 45, 52], time: '3h 20m', pct: 100 },
+      { word: 'sad', why: 'You skipped every break today. He misses you.', src: '../../assets/characters/zuno/moods/crying.png', st: [25, 60, 60], time: '3h 05m', pct: 100 },
+      { word: 'angry', why: 'You shook the phone! He did not like that.', src: '../../assets/characters/zuno/moods/angry.png', st: [35, 70, 80], time: '1h 50m', pct: 61 }
+    ];
+    const m = M[this.state.i];
+    return {
+      word: m.word, why: m.why, src: m.src, time: m.time, timePct: m.pct + '%',
+      next: () => this.setState({ i: (this.state.i + 1) % M.length }),
+      stats: [
+        { label: 'Mood', val: m.st[0], pct: m.st[0] + '%', color: '#6A3FD0' },
+        { label: 'Energy', val: m.st[1], pct: m.st[1] + '%', color: '#E0A800' },
+        { label: 'Health', val: m.st[2], pct: m.st[2] + '%', color: '#2E9E62' }
+      ],
+      apps: [
+        { name: 'Video app', t: '48m', color: '#E5534B' },
+        { name: 'Chat app', t: '31m', color: '#5ECF8B' },
+        { name: 'Games', t: '12m', color: '#6FCF97' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
