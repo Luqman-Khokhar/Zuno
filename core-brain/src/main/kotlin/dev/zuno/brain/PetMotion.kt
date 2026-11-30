@@ -31,6 +31,16 @@ class PetMotion(private val dp: Float, private val rng: Random = Random.Default)
     var squashY = 1f
         private set
 
+    /** 1 = normal pace. */
+    var speedScale = 1f
+
+    /** false keeps the pet idle (e.g. asleep). */
+    var canWalk = true
+        set(value) {
+            field = value
+            if (!value && behavior == Behavior.Walk) startIdle()
+        }
+
     val isActive get() = behavior != Behavior.Idle || hopT < HOP_END
 
     private var w = 0f
@@ -67,7 +77,7 @@ class PetMotion(private val dp: Float, private val rng: Random = Random.Default)
     fun step(dt: Float) {
         when (behavior) {
             Behavior.Walk -> {
-                x += dir * WALK_SPEED * dp * dt
+                x += dir * WALK_SPEED * dp * speedScale * dt
                 if (x <= 0f) { x = 0f; turn(1) } else if (x >= maxX) { x = maxX; turn(-1) }
                 timer -= dt
                 if (timer <= 0f) startIdle()
@@ -140,6 +150,7 @@ class PetMotion(private val dp: Float, private val rng: Random = Random.Default)
     }
 
     private fun startWalk() {
+        if (!canWalk) { startIdle(); return }
         behavior = Behavior.Walk
         timer = 3f + rng.nextFloat() * 5f
         if (rng.nextFloat() < 0.3f) dir = -dir

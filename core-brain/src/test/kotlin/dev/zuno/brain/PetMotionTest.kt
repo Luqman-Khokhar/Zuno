@@ -95,6 +95,28 @@ class PetMotionTest {
     }
 
     @Test
+    fun canWalkFalseStaysIdle() {
+        val m = motion()
+        m.canWalk = false
+        repeat(60 * 30) {
+            m.step(1f / 60f)
+            assertEquals(Behavior.Idle, m.behavior)
+        }
+    }
+
+    @Test
+    fun speedScaleSlowsWalk() {
+        fun travelled(scale: Float): Float {
+            val m = PetMotion(1f, Random(7)).apply { setSize(60, 100); setBounds(100000, 800); placeOnFloor(50000f); speedScale = scale }
+            while (m.behavior != Behavior.Walk) m.step(1f / 60f)
+            val x0 = m.x
+            repeat(60) { m.step(1f / 60f) }
+            return kotlin.math.abs(m.x - x0)
+        }
+        assertTrue(travelled(0.5f) < travelled(1f) * 0.6f)
+    }
+
+    @Test
     fun tapIgnoredWhileDragged() {
         val m = motion()
         m.grab()

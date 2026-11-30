@@ -17,18 +17,30 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.provider.Settings
+import dev.zuno.brain.BrainConfig
+import dev.zuno.brain.MoodResolver
+import dev.zuno.signals.SignalBus
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collect
 
 class OverlayService : Service() {
 
     private var overlay: PetOverlay? = null
+    private lateinit var bus: SignalBus
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val config = BrainConfig()
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
-                Intent.ACTION_SCREEN_OFF -> overlay?.pause()
-                Intent.ACTION_USER_PRESENT -> overlay?.resume()
+                Intent.ACTION_SCREEN_OFF -> pauseAll()
+                Intent.ACTION_USER_PRESENT -> resumeAll()
                 Intent.ACTION_SCREEN_ON ->
-                    if (!getSystemService(KeyguardManager::class.java).isKeyguardLocked) overlay?.resume()
+                    if (!getSystemService(KeyguardManager::class.java).isKeyguardLocked) resumeAll()
             }
         }
     }
@@ -40,10 +52,10 @@ class OverlayService : Service() {
             stopSelf()
             return
         }
-        overlay = PetOverlay(this).also {
-            it.show()
-            if (getSystemService(PowerManager::class.java).isInteractive) it.resume()
-        }
+        bus = SignalBus(this)
+        overlay = PetOverlay(this).also { it.show() }
+        scope.launch { bus.signals.collect { overlay?.setMood(MoodResolver.resolve(it, config)) } }
+        if (getSystemService(PowerManager::class.java).isInteractive) resumeAll()
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_SCREEN_ON)
@@ -67,9 +79,21 @@ class OverlayService : Service() {
     override fun onDestroy() {
         running = false
         runCatching { unregisterReceiver(screenReceiver) }
+        scope.cancel()
+        if (::bus.isInitialized) bus.stop()
         overlay?.hide()
         overlay = null
         super.onDestroy()
+    }
+
+    private fun resumeAll() {
+        bus.start()
+        overlay?.resume()
+    }
+
+    private fun pauseAll() {
+        overlay?.pause()
+        bus.stop()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

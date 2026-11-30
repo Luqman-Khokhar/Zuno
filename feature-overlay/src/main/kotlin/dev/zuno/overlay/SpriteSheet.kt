@@ -27,10 +27,40 @@ class SpriteSheet private constructor(
     companion object {
         // Union of all 16 frames is x79-180, y37-223 in the 256 cell. Crop keeps margin for hop squash/stretch.
         // Symmetric about the cell centre (x=128) so the left flip lines up.
-        private const val CROP_X = 64
+        private const val CROP_X = 52
         private const val CROP_Y = 25
-        private const val CROP_W = 128
+        private const val CROP_W = 152
         private const val CROP_H = 202
+
+        // Front-view mood stills: body bbox in the 256 cell. Scaled to the walk body height and
+        // standing on the walk feet baseline (y223) so swapping sheet <-> still doesn't jump.
+        private const val STILL_L = 41
+        private const val STILL_T = 8
+        private const val STILL_R = 215
+        private const val STILL_B = 248
+        private const val WALK_FEET_Y = 223
+        private const val WALK_BODY_H = 186
+
+        fun loadStill(ctx: Context, asset: String, pxPerCellPx: Float): Bitmap {
+            val opts = BitmapFactory.Options().apply { inScaled = false }
+            val src = ctx.assets.open(asset).use { BitmapFactory.decodeStream(it, null, opts) }
+                ?: error("$asset missing")
+            val dw = (CROP_W * pxPerCellPx).roundToInt()
+            val dh = (CROP_H * pxPerCellPx).roundToInt()
+            val out = Bitmap.createBitmap(dw, dh, Bitmap.Config.ARGB_8888)
+            val k = WALK_BODY_H.toFloat() / (STILL_B - STILL_T)
+            val bw = (STILL_R - STILL_L) * k
+            val cx = 128f - CROP_X
+            val d = android.graphics.RectF(
+                (cx - bw / 2) * pxPerCellPx,
+                (WALK_FEET_Y - WALK_BODY_H - CROP_Y) * pxPerCellPx,
+                (cx + bw / 2) * pxPerCellPx,
+                (WALK_FEET_Y - CROP_Y) * pxPerCellPx,
+            )
+            Canvas(out).drawBitmap(src, Rect(STILL_L, STILL_T, STILL_R, STILL_B), d, Paint(Paint.FILTER_BITMAP_FLAG))
+            src.recycle()
+            return out
+        }
 
         fun load(ctx: Context, pxPerCellPx: Float): SpriteSheet {
             val json = JSONObject(ctx.assets.open("zuno/walk_sheet.json").bufferedReader().use { it.readText() })

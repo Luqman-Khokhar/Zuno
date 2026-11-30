@@ -9,6 +9,7 @@ import android.view.Gravity
 import android.view.WindowInsets
 import android.view.WindowManager
 import dev.zuno.brain.Behavior
+import dev.zuno.brain.Mood
 import dev.zuno.brain.PetMotion
 import kotlin.math.max
 import kotlin.math.min
@@ -21,7 +22,11 @@ class PetOverlay(private val ctx: Context) {
     private val density = ctx.resources.displayMetrics.density
     private val sheet = SpriteSheet.load(ctx, CELL_PX_DP * density)
     private val motion = PetMotion(density)
-    private val view = PetView(ctx, sheet, motion)
+    private val stills = mapOf(
+        Mood.LowBattery to SpriteSheet.loadStill(ctx, "zuno/moods/low_battery.png", CELL_PX_DP * density),
+        Mood.Sleepy to SpriteSheet.loadStill(ctx, "zuno/moods/sleepy.png", CELL_PX_DP * density),
+    )
+    private val view = PetView(ctx, sheet, motion, stills)
     private val choreographer = Choreographer.getInstance()
 
     private val lp = WindowManager.LayoutParams(
@@ -91,6 +96,13 @@ class PetOverlay(private val ctx: Context) {
             runCatching { wm.removeView(view) }
             added = false
         }
+    }
+
+    fun setMood(mood: Mood) {
+        view.mood = mood
+        motion.canWalk = mood != Mood.Sleepy
+        motion.speedScale = if (mood == Mood.LowBattery) 0.5f else 1f
+        view.invalidate()
     }
 
     fun onConfigChanged() {

@@ -7,9 +7,12 @@ import android.graphics.Rect
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.graphics.Bitmap
 import dev.zuno.brain.Behavior
+import dev.zuno.brain.Mood
 import dev.zuno.brain.PetMotion
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.sin
 
@@ -17,7 +20,11 @@ class PetView(
     ctx: Context,
     private val sheet: SpriteSheet,
     private val motion: PetMotion,
+    private val stills: Map<Mood, Bitmap>,
 ) : View(ctx) {
+
+    var mood = Mood.Normal
+    private val bobPx = 3f * ctx.resources.displayMetrics.density
 
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val src = Rect()
@@ -49,7 +56,13 @@ class PetView(
         canvas.save()
         if (!motion.facingRight) canvas.scale(-1f, 1f, width / 2f, 0f)
         canvas.scale(motion.squashX, motion.squashY * breath, width / 2f, height.toFloat())
-        canvas.drawBitmap(sheet.bitmap, src, dst, paint)
+        val still = stills[mood]
+        if (still != null) {
+            val bob = if (motion.behavior == Behavior.Walk) -abs(sin(walkMs / 1000f * 4f * PI.toFloat())) * bobPx else 0f
+            canvas.drawBitmap(still, 0f, bob, paint)
+        } else {
+            canvas.drawBitmap(sheet.bitmap, src, dst, paint)
+        }
         canvas.restore()
     }
 

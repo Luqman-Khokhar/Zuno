@@ -19,4 +19,6 @@ kotlin {
 
 dependencies {
     implementation(project(":core-brain"))
+    implementation(project(":core-signals"))
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 }
