@@ -12,4 +12,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Zuno"
-include(":app", ":core-brain", ":core-signals", ":feature-overlay", ":feature-app-ui")
+include(":app", ":core-brain", ":core-signals", ":feature-overlay", ":feature-app-ui", ":data")

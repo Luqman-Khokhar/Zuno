@@ -24,6 +24,9 @@ import androidx.compose.ui.unit.dp
 
 private data class ClosetItem(val id: String, val name: Int, val note: Int, val open: Boolean, val art: Int)
 
+// Locked items are opened by habits (see Habits.unlocked); art is a stand-in until outfit sprites exist.
+private fun ClosetItem.withUnlocks(u: Set<String>) = if (!open && id in u) copy(open = true, note = R.string.item_unlocked, art = R.drawable.zuno_normal) else this
+
 private val items = listOf(
     ClosetItem("none", R.string.item_none, R.string.item_none_note, true, R.drawable.zuno_normal),
     ClosetItem("cap", R.string.item_cap, R.string.item_unlocked, true, R.drawable.zuno_sleepy),
@@ -38,6 +41,7 @@ private val items = listOf(
 
 @Composable
 fun ClosetTab(ui: UiState, onPick: (String) -> Unit) {
+    val items = items.map { it.withUnlocks(ui.unlocked) }
     val cur = items.firstOrNull { it.id == ui.closetPick && it.open } ?: items.first()
     val wearing = if (cur.id == "none") stringResource(R.string.closet_wearing_none) else stringResource(cur.name).lowercase()
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {

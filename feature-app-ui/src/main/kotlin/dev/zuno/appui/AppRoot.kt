@@ -73,7 +73,7 @@ fun AppRoot(vm: AppViewModel) {
                     when (tab) {
                         0 -> HomeTab(vm, ui, signals, onSettings = { overlay = Overlay.Settings }, onOem = { overlay = Overlay.Oem })
                         1 -> ClosetTab(ui, vm::setClosetPick)
-                        else -> ShareTab()
+                        else -> ShareTab(ui)
                     }
                 }
                 BottomBar(tab) { tab = it }

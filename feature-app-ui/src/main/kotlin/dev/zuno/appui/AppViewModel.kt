@@ -5,6 +5,11 @@ import android.provider.Settings
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zuno.brain.BrainConfig
+import dev.zuno.brain.Habits
+import dev.zuno.brain.WeekSummary
+import dev.zuno.data.CloseDaysWorker
+import dev.zuno.data.DayCloser
+import java.time.LocalDate
 import dev.zuno.brain.Mood
 import dev.zuno.brain.MoodResolver
 import dev.zuno.brain.PetStats
@@ -39,6 +44,10 @@ data class UiState(
     val closetPick: String,
     val daysTogether: Int,
     val topApps: TopApps = TopApps.Loading,
+    val streak: Int = 0,
+    val unlocked: Set<String> = emptySet(),
+    /** Null until at least one closed day exists. */
+    val week: WeekSummary? = null,
 ) {
     val config get() = BrainConfig(goalMin = goalMin)
 }
@@ -74,14 +83,28 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
     /** Call from onStart: permissions can change while we were in system settings. */
     fun onStart() {
         bus.start()
+        CloseDaysWorker.schedule(app)
         refresh()
     }
 
     fun onStop() = bus.stop()
 
     fun refresh() {
-        _ui.update { read().copy(topApps = it.topApps) }
+        _ui.update { read().copy(topApps = it.topApps, streak = it.streak, unlocked = it.unlocked, week = it.week) }
         loadTopApps()
+        loadHabits()
+    }
+
+    fun loadHabits() {
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching {
+                DayCloser.closeFinishedDays(app)
+                val h = DayCloser.history(app)
+                val today = LocalDate.now().toEpochDay()
+                val w = Habits.week(h, today)
+                _ui.update { it.copy(streak = Habits.streak(h, today), unlocked = Habits.unlocked(h, today), week = w.takeIf { x -> x.days > 0 }) }
+            }
+        }
     }
 
     fun loadTopApps() {
@@ -113,7 +136,7 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun finishOnboarding() {
         ZunoPrefs.setOnboarded(app)
-        _ui.update { read().copy(topApps = it.topApps) }
+        _ui.update { read().copy(topApps = it.topApps, streak = it.streak, unlocked = it.unlocked, week = it.week) }
     }
 
     fun setPetOut(out: Boolean) {

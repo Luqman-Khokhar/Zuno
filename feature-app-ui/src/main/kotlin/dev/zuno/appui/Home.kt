@@ -103,8 +103,16 @@ fun HomeTab(vm: AppViewModel, ui: UiState, s: Signals, onSettings: () -> Unit, o
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(ZunoIcons.Flame, null, tint = ZunoColors.Streak, modifier = Modifier.size(26.dp))
                 Column {
-                    Text(stringResource(R.string.home_streak_empty_title), style = body(15, 700))
-                    Text(stringResource(R.string.home_streak_empty_body), style = body(13, 400, ZunoColors.Muted))
+                    if (ui.streak > 0) {
+                        Text(stringResource(R.string.home_streak_title, ui.streak), style = body(15, 700))
+                        Text(
+                            if (ui.streak < 7) stringResource(R.string.home_streak_more, 7 - ui.streak) else stringResource(R.string.home_streak_done),
+                            style = body(13, 400, ZunoColors.Muted),
+                        )
+                    } else {
+                        Text(stringResource(R.string.home_streak_empty_title), style = body(15, 700))
+                        Text(stringResource(R.string.home_streak_empty_body), style = body(13, 400, ZunoColors.Muted))
+                    }
                 }
             }
         }

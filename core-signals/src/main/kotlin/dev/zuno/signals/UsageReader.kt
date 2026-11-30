@@ -23,7 +23,12 @@ internal class UsageReader(private val ctx: Context) {
         val dayStart = Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
         }.timeInMillis
-        val events = usm.queryEvents(dayStart, now)
+        return sessionsBetween(dayStart, now, perApp)
+    }
+
+    /** Sessions inside [start, now]; sessions still open at [now] end there. */
+    fun sessionsBetween(start: Long, now: Long, perApp: MutableMap<String, Long>? = null): List<Session> {
+        val events = usm.queryEvents(start, now)
         val e = UsageEvents.Event()
         val open = HashMap<String, Long>()
         val out = ArrayList<Session>()

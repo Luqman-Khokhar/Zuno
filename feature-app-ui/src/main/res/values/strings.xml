@@ -90,6 +90,9 @@
     <string name="home_apps_error">Couldn\'t read app usage.</string>
     <string name="home_apps_retry">Retry</string>
     <string name="home_apps_partial">Top 3 apps only</string>
+    <string name="home_streak_title">%1$d-day streak</string>
+    <string name="home_streak_more">%1$d more days under goal to evolve</string>
+    <string name="home_streak_done">Strong streak. Keep going!</string>
     <string name="home_streak_empty_title">No streak yet</string>
     <string name="home_streak_empty_body">Stay under goal and your streak starts here.</string>
     <string name="home_pet_off_title">%1$s is inside</string>
@@ -150,6 +153,12 @@
     <string name="share_stat_streak">day streak</string>
     <string name="share_btn_share">Share to story</string>
     <string name="share_btn_save">Save</string>
+    <string name="share_real_good">Under goal %1$d of %2$d days. Buddy is glowing.</string>
+    <string name="share_real_bad">Over goal %1$d of %2$d days. Buddy went full zombie.</string>
+    <string name="share_saved">Saved to Pictures/ZUNO</string>
+    <string name="share_save_failed">Couldn\'t save the card. Try Share instead.</string>
+    <string name="share_chooser">Share your week</string>
+    <string name="share_h_dur">%1$dh %2$02dm</string>
     <string name="share_sample">Sample card. Your real weekly card unlocks after your first full week.</string>
 
     <!-- Settings -->
