@@ -21,6 +21,7 @@ class PetView(
     private val sheet: SpriteSheet,
     private val motion: PetMotion,
     private val stills: Map<Mood, Bitmap>,
+    private val moodSheets: Map<Mood, SpriteSheet> = emptyMap(),
 ) : View(ctx) {
 
     var mood = Mood.Normal
@@ -50,7 +51,8 @@ class PetView(
     }
 
     override fun onDraw(canvas: Canvas) {
-        val frame = if (motion.behavior == Behavior.Walk) sheet.frameAt(walkMs.toInt()) else 0
+        val cur = moodSheets[mood] ?: sheet
+        val frame = if (motion.behavior == Behavior.Walk) cur.frameAt(walkMs.toInt()) else 0
         src.set(frame * sheet.frameW, 0, (frame + 1) * sheet.frameW, sheet.frameH)
         val breath = if (motion.behavior == Behavior.Idle) 1f + 0.015f * (1f + sin(2f * PI.toFloat() * clock / 2.5f)) else 1f
         canvas.save()
@@ -61,7 +63,7 @@ class PetView(
             val bob = if (motion.behavior == Behavior.Walk) -abs(sin(walkMs / 1000f * 4f * PI.toFloat())) * bobPx else 0f
             canvas.drawBitmap(still, 0f, bob, paint)
         } else {
-            canvas.drawBitmap(sheet.bitmap, src, dst, paint)
+            canvas.drawBitmap(cur.bitmap, src, dst, paint)
         }
         canvas.restore()
     }

@@ -24,10 +24,13 @@ class PetOverlay(private val ctx: Context) {
     private val motion = PetMotion(density)
     private val stills = mapOf(
         Mood.LowBattery to SpriteSheet.loadStill(ctx, "zuno/moods/low_battery.png", CELL_PX_DP * density),
-        Mood.Sleepy to SpriteSheet.loadStill(ctx, "zuno/moods/sleepy.png", CELL_PX_DP * density),
-        Mood.Zombie to SpriteSheet.loadStill(ctx, "zuno/moods/zombie.png", CELL_PX_DP * density),
     )
-    private val view = PetView(ctx, sheet, motion, stills)
+    private val moodSheets = mapOf(
+        Mood.Sleepy to SpriteSheet.load(ctx, CELL_PX_DP * density, "walk_sleepy"),
+        Mood.Exhausted to SpriteSheet.load(ctx, CELL_PX_DP * density, "walk_exhausted"),
+        Mood.Zombie to SpriteSheet.load(ctx, CELL_PX_DP * density, "walk_zombie"),
+    )
+    private val view = PetView(ctx, sheet, motion, stills, moodSheets)
     private val choreographer = Choreographer.getInstance()
 
     private val lp = WindowManager.LayoutParams(
@@ -101,10 +104,11 @@ class PetOverlay(private val ctx: Context) {
 
     fun setMood(mood: Mood) {
         view.mood = mood
-        motion.canWalk = mood != Mood.Sleepy
+        motion.canWalk = true
         motion.speedScale = when (mood) {
             Mood.LowBattery -> 0.5f
             Mood.Zombie -> 0.4f
+            Mood.Sleepy -> 0.5f
             Mood.Exhausted -> 0.7f
             Mood.Sad -> 0.8f
             else -> 1f

@@ -1,0 +1,107 @@
+{
+  "image": "walk_zombie.png",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "frameCount": 12,
+  "facing": "right",
+  "fps": 8.3,
+  "loop": true,
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 120
+    },
+    {
+      "index": 1,
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 120
+    },
+    {
+      "index": 2,
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 120
+    },
+    {
+      "index": 3,
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 120
+    },
+    {
+      "index": 4,
+      "x": 1024,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 120
+    },
+    {
+      "index": 5,
+      "x": 1280,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 120
+    },
+    {
+      "index": 6,
+      "x": 1536,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 120
+    },
+    {
+      "index": 7,
+      "x": 1792,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 120
+    },
+    {
+      "index": 8,
+      "x": 2048,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 120
+    },
+    {
+      "index": 9,
+      "x": 2304,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 120
+    },
+    {
+      "index": 10,
+      "x": 2560,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 120
+    },
+    {
+      "index": 11,
+      "x": 2816,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 120
+    }
+  ]
+}

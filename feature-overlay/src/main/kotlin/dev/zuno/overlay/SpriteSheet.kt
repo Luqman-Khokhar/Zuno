@@ -62,13 +62,13 @@ class SpriteSheet private constructor(
             return out
         }
 
-        fun load(ctx: Context, pxPerCellPx: Float): SpriteSheet {
-            val json = JSONObject(ctx.assets.open("zuno/walk_sheet.json").bufferedReader().use { it.readText() })
+        fun load(ctx: Context, pxPerCellPx: Float, name: String = "walk_sheet"): SpriteSheet {
+            val json = JSONObject(ctx.assets.open("zuno/$name.json").bufferedReader().use { it.readText() })
             val frames = json.getJSONArray("frames")
             val n = frames.length()
             val opts = BitmapFactory.Options().apply { inScaled = false }
-            val src = ctx.assets.open("zuno/walk_sheet.png").use { BitmapFactory.decodeStream(it, null, opts) }
-                ?: error("walk_sheet.png missing")
+            val src = ctx.assets.open("zuno/$name.png").use { BitmapFactory.decodeStream(it, null, opts) }
+                ?: error("$name.png missing")
             val dw = (CROP_W * pxPerCellPx).roundToInt()
             val dh = (CROP_H * pxPerCellPx).roundToInt()
             val strip = Bitmap.createBitmap(dw * n, dh, Bitmap.Config.ARGB_8888)
