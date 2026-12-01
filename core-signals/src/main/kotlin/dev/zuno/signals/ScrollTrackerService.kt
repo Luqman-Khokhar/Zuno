@@ -1,0 +1,34 @@
+package dev.zuno.signals
+
+import android.accessibilityservice.AccessibilityService
+import android.view.accessibility.AccessibilityEvent
+import dev.zuno.brain.ScrollCounter
+import dev.zuno.brain.ScrollSurfaces
+
+/**
+ * Counts swipes and reels in a fixed list of social apps. Reads only the package name, scroll
+ * direction, list position and the scrolled view's id. Never reads text or any screen content.
+ */
+class ScrollTrackerService : AccessibilityService() {
+    private val counter = ScrollCounter()
+    private lateinit var store: ScrollStore
+
+    override fun onServiceConnected() {
+        store = ScrollStore(this)
+        store.prune()
+    }
+
+    override fun onAccessibilityEvent(e: AccessibilityEvent) {
+        if (e.eventType != AccessibilityEvent.TYPE_VIEW_SCROLLED) return
+        val pkg = e.packageName?.toString() ?: return
+        val src = e.source
+        val viewId = src?.viewIdResourceName
+        @Suppress("DEPRECATION") src?.recycle()
+        val surface = ScrollSurfaces.classify(pkg, viewId) ?: return
+        val o = counter.onScroll(pkg, surface, e.scrollDeltaY, e.fromIndex, System.currentTimeMillis())
+        o.dir?.let { ScrollBus.emit(it) }
+        if (o.newSwipe || o.reelAdvance) store.add(pkg, if (o.newSwipe) 1 else 0, if (o.reelAdvance) 1 else 0)
+    }
+
+    override fun onInterrupt() {}
+}

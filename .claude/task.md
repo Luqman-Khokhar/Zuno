@@ -20,6 +20,8 @@ Android overlay pet (Kotlin native, min SDK 26) that lives on top of the phone s
 
 - M4 code written on feature/m4-app-ui: :feature-app-ui (Compose onboarding 5 steps, Home/Closet/Share tabs, Settings, OEM guide), live notification text, PetStats (+tests), top-3 apps. Builds + unit tests pass; NOT run on a device. Deferred: Share export (needs :data history, M5), streak/unlock logic (M5), closet outfit art, settings size/speed/sleep-hours/ignored-apps, OEM heartbeat detection, notification face icon, DataStore move (still SharedPreferences). OEM intents unverified per brand.
 
+- SCOPE CHANGE (owner, 2026-12-01): ship ONCE when the app is fully complete (no early launch), and scroll tracking is IN scope. Opt-in AccessibilityService (:core-signals ScrollTrackerService) counts swipes per app and Instagram reels (no screen content read), pet looks up/down on swipes, reel count drives mood + Home. Accepted risk: Play AccessibilityService review, privacy policy/Data Safety/onboarding copy must be rewritten before release. Instagram Reels id `clips_viewer_view_pager` verified on Infinix X6880; other apps count swipes only. Steps: 1 counter+store (done, device-verified), 2 pet eyes follow swipes, 3 reel-driven moods, 4 Home count + consent screen + policy.
+
 ## Done criteria per milestone
 M1: overlay permission, foreground service, pet-sized overlay, walk sheet playing, walks + turns at edges, tap bounce, drag+gravity, tested on a low-end device.
 M2: battery/time signals -> moods. M3: usage + escalation + goal. M4: onboarding + 3 tabs + notification + OEM guide. M5: share card, streaks/unlocks, privacy policy, Play listing.
