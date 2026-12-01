@@ -73,4 +73,21 @@ class MoodResolverTest {
 
     @Test
     fun lowBatteryBeatsSleepy() = assertEquals(Mood.LowBattery, mood(Signals(batteryPct = 4, hour = 2)))
+
+    @Test fun scrollOverLimitIsExhausted() {
+        assertEquals(Mood.Exhausted, MoodResolver.resolve(Signals(scrollRatio = 1.0f)))
+        assertEquals(Mood.Exhausted, MoodResolver.resolve(Signals(scrollRatio = 1.5f, usage = Usage.Available(0, 0))))
+    }
+
+    @Test fun scrollDoubleLimitIsZombie() {
+        assertEquals(Mood.Zombie, MoodResolver.resolve(Signals(scrollRatio = 2.0f)))
+    }
+
+    @Test fun underLimitChangesNothing() {
+        assertEquals(Mood.Normal, MoodResolver.resolve(Signals(scrollRatio = 0.9f)))
+    }
+
+    @Test fun lowBatteryStillWinsOverScroll() {
+        assertEquals(Mood.LowBattery, MoodResolver.resolve(Signals(batteryPct = 3, scrollRatio = 3f)))
+    }
 }

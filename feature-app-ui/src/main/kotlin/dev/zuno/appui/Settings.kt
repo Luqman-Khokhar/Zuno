@@ -27,6 +27,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -82,6 +83,9 @@ fun SettingsScreen(vm: AppViewModel, ui: UiState, onBack: () -> Unit, onOem: () 
                 OutlineButton("+", { vm.setGoal((ui.goalMin + 15).coerceAtMost(720)) }, Modifier.semantics { contentDescription = more }.size(56.dp))
             }
         } }
+
+        val scrollRows by vm.scrollRows.collectAsState()
+        ScrollLimitsCard(scrollRows, vm::setScrollLimit)
 
         Card {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -204,4 +204,18 @@
     <string name="oem_done">Done, take me home</string>
     <string name="oem_skip">Maybe later</string>
     <string name="oem_unverified">Screen names change between phone versions. If a button opens the wrong page, use App info.</string>
+    <string name="scroll_h">Scroll limits</string>
+    <string name="scroll_sub">Buddy gets tired when you go past your own limit in an app, and worn out at double.</string>
+    <string name="scroll_row">%1$d of %2$d %3$s today</string>
+    <string name="scroll_row_off">%1$d %2$s today · limit off</string>
+    <string name="scroll_unit_reels">reels</string>
+    <string name="scroll_unit_swipes">swipes</string>
+    <string name="scroll_empty">None of the supported apps are installed yet.</string>
+    <string name="scroll_dialog_title">%1$s limit</string>
+    <string name="scroll_dialog_body">How many %1$s a day feels okay?</string>
+    <string name="scroll_off">Off</string>
+    <string name="scroll_minus">Fewer</string>
+    <string name="scroll_plus">More</string>
+    <string name="scroll_save">Save</string>
+    <string name="scroll_cancel">Cancel</string>
 </resources>

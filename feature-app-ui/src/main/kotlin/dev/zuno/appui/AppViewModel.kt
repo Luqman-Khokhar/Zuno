@@ -16,7 +16,10 @@ import dev.zuno.brain.PetStats
 import dev.zuno.brain.Signals
 import dev.zuno.overlay.OverlayService
 import dev.zuno.overlay.ZunoPrefs
+import dev.zuno.brain.ScrollLimits
+import dev.zuno.brain.ScrollSurfaces
 import dev.zuno.signals.AppUsage
+import dev.zuno.signals.ScrollStore
 import dev.zuno.signals.SignalBus
 import dev.zuno.signals.UsagePermission
 import dev.zuno.signals.UsageTop
@@ -26,6 +29,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+data class ScrollRow(val pkg: String, val label: String, val count: Int, val limit: Int, val reels: Boolean)
 
 sealed interface TopApps {
     data object Loading : TopApps
@@ -58,6 +63,10 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private val bus = SignalBus(app)
     val signals: StateFlow<Signals> = bus.signals
+
+    private val scrollStore = ScrollStore(app)
+    private val _scrollRows = MutableStateFlow<List<ScrollRow>>(emptyList())
+    val scrollRows: StateFlow<List<ScrollRow>> = _scrollRows
 
     private val _ui = MutableStateFlow(read())
     val ui: StateFlow<UiState> = _ui
@@ -93,7 +102,26 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun onStop() = bus.stop()
 
+    fun loadScrollRows() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val today = scrollStore.today().apps.associateBy { it.pkg }
+            val pm = app.packageManager
+            val rows = ScrollSurfaces.trackedPackages.mapNotNull { pkg ->
+                val label = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrNull() ?: return@mapNotNull null
+                val t = today[pkg]
+                ScrollRow(pkg, label, ScrollLimits.count(pkg, t?.swipes ?: 0, t?.reels ?: 0), scrollStore.limit(pkg), ScrollLimits.usesReels(pkg))
+            }.sortedBy { it.label.lowercase() }
+            _scrollRows.value = rows
+        }
+    }
+
+    fun setScrollLimit(pkg: String, n: Int) {
+        scrollStore.setLimit(pkg, n)
+        loadScrollRows()
+    }
+
     fun refresh() {
+        loadScrollRows()
         _ui.update { read().copy(topApps = it.topApps, streak = it.streak, unlocked = it.unlocked, week = it.week) }
         loadTopApps()
         loadHabits()

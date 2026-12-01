@@ -32,6 +32,8 @@ class SignalBus(private val ctx: Context, private val usageGapMs: Long = 5 * 60_
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val usageReader by lazy { UsageReader(ctx) }
     private var pollJob: Job? = null
+    private var scrollJob: Job? = null
+    private val scrollStore by lazy { ScrollStore(ctx) }
     private var started = false
 
     private val receiver = object : BroadcastReceiver() {
@@ -54,6 +56,13 @@ class SignalBus(private val ctx: Context, private val usageGapMs: Long = 5 * 60_
                 delay(POLL_MS)
             }
         }
+        scrollJob = scope.launch {
+            while (isActive) {
+                val r = runCatching { scrollStore.ratioToday() }.getOrDefault(0f)
+                state.update { it.copy(scrollRatio = r) }
+                delay(SCROLL_POLL_MS)
+            }
+        }
     }
 
     fun stop() {
@@ -61,6 +70,8 @@ class SignalBus(private val ctx: Context, private val usageGapMs: Long = 5 * 60_
         started = false
         pollJob?.cancel()
         pollJob = null
+        scrollJob?.cancel()
+        scrollJob = null
         runCatching { ctx.unregisterReceiver(receiver) }
     }
 
@@ -98,5 +109,6 @@ class SignalBus(private val ctx: Context, private val usageGapMs: Long = 5 * 60_
 
     private companion object {
         const val POLL_MS = 60_000L
+        const val SCROLL_POLL_MS = 5_000L
     }
 }

@@ -1,6 +1,8 @@
 package dev.zuno.signals
 
 import android.content.Context
+import dev.zuno.brain.ScrollItem
+import dev.zuno.brain.ScrollLimits
 import java.time.LocalDate
 
 data class AppScroll(val pkg: String, val swipes: Int, val reels: Int)
@@ -29,6 +31,17 @@ class ScrollStore(ctx: Context) {
         }.sortedByDescending { it.swipes }
         return ScrollToday(apps.sumOf { it.swipes }, apps.sumOf { it.reels }, apps)
     }
+
+    /** User's own limit for one app. 0 = off. Unit is reels for Instagram, swipes for the rest. */
+    fun limit(pkg: String): Int = sp.getInt("limit|$pkg", ScrollLimits.defaultLimit(pkg))
+
+    fun setLimit(pkg: String, n: Int) {
+        sp.edit().putInt("limit|$pkg", n.coerceIn(0, 9999)).apply()
+    }
+
+    /** Worst app today as count / limit, for the mood. */
+    fun ratioToday(): Float =
+        ScrollLimits.ratio(today().apps.map { ScrollItem(it.pkg, it.swipes, it.reels, limit(it.pkg)) })
 
     /** Drops days older than keepDays so the file stays tiny. */
     @Synchronized
