@@ -11,6 +11,7 @@ import android.view.WindowManager
 import dev.zuno.brain.Behavior
 import dev.zuno.brain.Mood
 import dev.zuno.brain.PetMotion
+import dev.zuno.brain.ScrollDir
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -30,7 +31,10 @@ class PetOverlay(private val ctx: Context) {
         Mood.Exhausted to SpriteSheet.load(ctx, CELL_PX_DP * density, "walk_exhausted"),
         Mood.Zombie to SpriteSheet.load(ctx, CELL_PX_DP * density, "walk_zombie"),
     )
-    private val view = PetView(ctx, sheet, motion, stills, moodSheets)
+    private val view = PetView(ctx, sheet, motion, stills, moodSheets).also { v ->
+        v.lookStills = listOf(ScrollDir.Up to "zuno/moods/look_up.png", ScrollDir.Down to "zuno/moods/look_down.png")
+            .mapNotNull { (d, p) -> runCatching { SpriteSheet.loadStill(ctx, p, CELL_PX_DP * density) }.getOrNull()?.let { d to it } }.toMap()
+    }
     private val choreographer = Choreographer.getInstance()
 
     private val lp = WindowManager.LayoutParams(
@@ -62,7 +66,7 @@ class PetOverlay(private val ctx: Context) {
             val dt = (frameTimeNanos - lastNanos) / 1_000_000_000f
             val interval = when {
                 motion.behavior == Behavior.Dragged -> 0f
-                motion.isActive -> 1f / 30f
+                motion.isActive || view.lookActive -> 1f / 30f
                 else -> 1f / 10f
             }
             if (dt >= interval - 0.004f) {
@@ -100,6 +104,10 @@ class PetOverlay(private val ctx: Context) {
             runCatching { wm.removeView(view) }
             added = false
         }
+    }
+
+    fun onSwipe(dir: ScrollDir) {
+        view.look(dir)
     }
 
     fun setMood(mood: Mood) {

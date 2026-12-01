@@ -16,6 +16,8 @@ data class Signals(
     val tempC: Float = 25f,
     val hour: Int = 12,
     val usage: Usage = Usage.Unavailable,
+    /** Worst app today as count / user limit (0 = nothing over). Built by :core-signals from the scroll store. */
+    val scrollRatio: Float = 0f,
 )
 
 /** Tunable rules. Fed from user settings; defaults per zuno-spec. */
@@ -28,6 +30,9 @@ data class BrainConfig(
     val goalMin: Int = 180,
     /** Idle gap that ends a "continuous use" block. */
     val usageGapMin: Int = 5,
+    /** Scroll count as a multiple of the user's own per-app limit. */
+    val scrollExhaustedAt: Float = 1f,
+    val scrollZombieAt: Float = 2f,
 )
 
 object MoodResolver {
@@ -38,14 +43,15 @@ object MoodResolver {
     fun resolve(s: Signals, c: BrainConfig = BrainConfig()): Mood {
         if (!s.charging && s.batteryPct <= c.lowBatteryPct) return Mood.LowBattery
         if (isNight(s.hour, c)) return Mood.Sleepy
+        if (s.scrollRatio >= c.scrollZombieAt) return Mood.Zombie
         val u = s.usage
         if (u is Usage.Available) {
             val contMin = u.continuousMs / 60_000L
             val todayMin = u.todayMs / 60_000L
             if (contMin >= c.zombieAfterMin) return Mood.Zombie
-            if (contMin >= c.exhaustedAfterMin) return Mood.Exhausted
+            if (contMin >= c.exhaustedAfterMin || s.scrollRatio >= c.scrollExhaustedAt) return Mood.Exhausted
             if (todayMin > c.goalMin) return Mood.Sad
-        }
+        } else if (s.scrollRatio >= c.scrollExhaustedAt) return Mood.Exhausted
         return Mood.Normal
     }
 

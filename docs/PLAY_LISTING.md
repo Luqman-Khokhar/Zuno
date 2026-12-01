@@ -21,12 +21,13 @@ He walks across your apps, hops when you tap him and falls when you drag him. An
 Unlock outfits with healthy habits, never with money. Share your weekly story card: "Touch Grass Champion" or "Certified Doomscroller".
 
 PRIVATE BY DESIGN
-Everything stays on your phone. No account, no ads, no tracking. Zuno only sees how long you use apps, never what is inside them.
+Everything stays on your phone. No account, no ads, no tracking. Zuno sees how long you use apps and, only if you switch on scroll tracking, counts your swipes and reels. It never reads what is inside your apps.
 
 PERMISSIONS, EXPLAINED
 • Display over other apps: so Zuno can walk on your screen.
 • Usage access: time per app only, to feel your screen time. Optional: Zuno works without it.
 • Notifications: shows how he feels.
+• Accessibility service (optional): counts your swipes and reels in a short list of social apps so he can get tired when you pass your own limits. It never reads what is on your screen.
 
 ## Category / tags
 Lifestyle (or Health & Fitness). Tags: digital wellbeing, screen time, virtual pet.
@@ -36,6 +37,7 @@ Lifestyle (or Health & Fitness). Tags: digital wellbeing, screen time, virtual p
 - PACKAGE_USAGE_STATS: foreground time per app to compute screen time and mood. On-device only. No content, no upload. App is fully usable if the user skips it.
 - FOREGROUND_SERVICE_SPECIAL_USE: continuous overlay pet. Subtype text in manifest: "Shows an animated pet character on top of other apps". Prepare a short screen recording showing the overlay pet + the persistent notification and the "Put him away" action.
 - POST_NOTIFICATIONS: the foreground-service status notification.
+- AccessibilityService (Play Console declaration, high risk, expect review): optional wellbeing feature, off by default and enabled by the user in system settings after an in-app disclosure screen. Reads only package name, scroll direction, list position and the scrolled view id, only for 8 listed apps (see `res/xml/scroll_tracker_config.xml` `packageNames`). Does not read text or content, takes no actions, does not perform gestures. Stores daily swipe and reel counts on-device only, never transmitted. Reviewers need steps and a screen recording of the consent screen, enabling the service, and the Home count. Honest risk: Play often rejects accessibility use that is not for accessibility; prepare an appeal and consider a build without the service.
 - RECEIVE_BOOT_COMPLETED: only if boot restart is implemented (check manifest before declaring).
 
 ## Data safety form

@@ -11,9 +11,11 @@ import android.graphics.Bitmap
 import dev.zuno.brain.Behavior
 import dev.zuno.brain.Mood
 import dev.zuno.brain.PetMotion
+import dev.zuno.brain.ScrollDir
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.hypot
+import kotlin.math.max
 import kotlin.math.sin
 
 class PetView(
@@ -33,6 +35,10 @@ class PetView(
     private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
     private var clock = 0f
     private var walkMs = 0f
+    private var lookDir: ScrollDir? = null
+    private var lookT = 0f
+    val lookActive: Boolean get() = lookT > 0f
+    var lookStills: Map<ScrollDir, Bitmap> = emptyMap()
 
     private var downX = 0f
     private var downY = 0f
@@ -45,8 +51,15 @@ class PetView(
     private var velY = 0f
     private var dragging = false
 
+    /** Pet watches a swipe: Up = something passes upward, Down = downward. Decays by itself. */
+    fun look(dir: ScrollDir) {
+        lookDir = dir
+        lookT = 1f
+    }
+
     fun advance(dt: Float) {
         clock += dt
+        if (lookT > 0f) lookT = max(0f, lookT - dt / 0.8f)
         if (motion.behavior == Behavior.Walk) walkMs += dt * 1000f
     }
 
@@ -58,7 +71,16 @@ class PetView(
         canvas.save()
         if (!motion.facingRight) canvas.scale(-1f, 1f, width / 2f, 0f)
         canvas.scale(motion.squashX, motion.squashY * breath, width / 2f, height.toFloat())
-        val still = stills[mood]
+        val ld = lookDir
+        val lookStill = if (lookT > 0f && ld != null && mood == Mood.Normal) lookStills[ld] else null
+        if (lookT > 0f && ld != null && lookStill == null) {
+            // No look art yet: lean back for up, forward for down, easing out.
+            val e = lookT * lookT * (3f - 2f * lookT)
+            val sign = if (ld == ScrollDir.Up) -1f else 1f
+            canvas.rotate(sign * 6f * e, width / 2f, height.toFloat())
+            canvas.scale(1f, 1f + (if (ld == ScrollDir.Up) 0.03f else -0.03f) * e, width / 2f, height.toFloat())
+        }
+        val still = lookStill ?: stills[mood]
         if (still != null) {
             val bob = if (motion.behavior == Behavior.Walk) -abs(sin(walkMs / 1000f * 4f * PI.toFloat())) * bobPx else 0f
             canvas.drawBitmap(still, 0f, bob, paint)

@@ -27,6 +27,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -42,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import dev.zuno.signals.UsagePermission
 
 @Composable
-fun SettingsScreen(vm: AppViewModel, ui: UiState, onBack: () -> Unit, onOem: () -> Unit, onPermissions: () -> Unit) {
+fun SettingsScreen(vm: AppViewModel, ui: UiState, onBack: () -> Unit, onOem: () -> Unit, onPermissions: () -> Unit, onScroll: () -> Unit) {
     val ctx = LocalContext.current
     BackHandler(onBack = onBack)
     var name by rememberSaveable { mutableStateOf(ui.name) }
@@ -82,6 +83,15 @@ fun SettingsScreen(vm: AppViewModel, ui: UiState, onBack: () -> Unit, onOem: () 
                 OutlineButton("+", { vm.setGoal((ui.goalMin + 15).coerceAtMost(720)) }, Modifier.semantics { contentDescription = more }.size(56.dp))
             }
         } }
+
+        Card(Modifier.clickable(role = Role.Button, onClick = onScroll)) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.settings_scroll), style = body(15, 700), modifier = Modifier.weight(1f))
+                Text(stringResource(if (ui.scrollOn) R.string.settings_scroll_on else R.string.settings_scroll_off), style = body(13, 700, ZunoColors.Accent))
+            }
+        }
+        val scrollRows by vm.scrollRows.collectAsState()
+        ScrollLimitsCard(scrollRows, vm::setScrollLimit)
 
         Card {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
