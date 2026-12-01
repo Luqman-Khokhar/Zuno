@@ -22,6 +22,7 @@ import dev.zuno.brain.Mood
 import dev.zuno.brain.MoodResolver
 import dev.zuno.brain.Signals
 import dev.zuno.brain.Usage
+import dev.zuno.signals.ScrollBus
 import dev.zuno.signals.SignalBus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,6 +64,7 @@ class OverlayService : Service() {
                 updateNotification(it, mood)
             }
         }
+        scope.launch { ScrollBus.swipes.collect { overlay?.onSwipe(it) } }
         if (getSystemService(PowerManager::class.java).isInteractive) resumeAll()
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
