@@ -20,6 +20,8 @@ import dev.zuno.brain.ScrollLimits
 import dev.zuno.brain.ScrollSurfaces
 import dev.zuno.signals.AppUsage
 import dev.zuno.signals.ScrollStore
+import dev.zuno.signals.ScrollToday
+import dev.zuno.signals.ScrollTracking
 import dev.zuno.signals.SignalBus
 import dev.zuno.signals.UsagePermission
 import dev.zuno.signals.UsageTop
@@ -45,6 +47,7 @@ data class UiState(
     val onboarded: Boolean,
     val overlayGranted: Boolean,
     val usageGranted: Boolean,
+    val scrollOn: Boolean = false,
     val notifGranted: Boolean,
     val batteryOk: Boolean,
     val petOut: Boolean,
@@ -65,6 +68,9 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
     val signals: StateFlow<Signals> = bus.signals
 
     private val scrollStore = ScrollStore(app)
+    private val _scrollToday = MutableStateFlow(ScrollToday(0, 0, emptyList()))
+    val scrollToday: StateFlow<ScrollToday> = _scrollToday
+    private var scrollPoll: kotlinx.coroutines.Job? = null
     private val _scrollRows = MutableStateFlow<List<ScrollRow>>(emptyList())
     val scrollRows: StateFlow<List<ScrollRow>> = _scrollRows
 
@@ -77,6 +83,7 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
         onboarded = ZunoPrefs.onboarded(app),
         overlayGranted = Settings.canDrawOverlays(app),
         usageGranted = UsagePermission.has(app),
+        scrollOn = ScrollTracking.isEnabled(app),
         notifGranted = PermissionLinks.notificationsGranted(app),
         batteryOk = PermissionLinks.batteryUnrestricted(app),
         petOut = OverlayService.running,
@@ -96,11 +103,24 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
     /** Call from onStart: permissions can change while we were in system settings. */
     fun onStart() {
         bus.start()
+        scrollPoll?.cancel()
+        scrollPoll = viewModelScope.launch {
+            while (true) {
+                _scrollToday.value = withContext(Dispatchers.IO) { scrollStore.today() }
+                _ui.update { it.copy(scrollOn = ScrollTracking.isEnabled(app)) }
+                loadScrollRows()
+                kotlinx.coroutines.delay(5_000)
+            }
+        }
         CloseDaysWorker.schedule(app)
         refresh()
     }
 
-    fun onStop() = bus.stop()
+    fun onStop() {
+        scrollPoll?.cancel()
+        scrollPoll = null
+        bus.stop()
+    }
 
     fun loadScrollRows() {
         viewModelScope.launch(Dispatchers.IO) {

@@ -41,7 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zuno.overlay.OverlayService
 import dev.zuno.overlay.ZunoPrefs
 
-private enum class Overlay { None, Settings, Oem, Permissions }
+private enum class Overlay { None, Settings, Oem, Permissions, Consent }
 
 @Composable
 fun AppRoot(vm: AppViewModel) {
@@ -50,6 +50,7 @@ fun AppRoot(vm: AppViewModel) {
     val ctx = LocalContext.current
     var overlay by rememberSaveable { mutableStateOf(Overlay.None) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var consentFromSettings by rememberSaveable { mutableStateOf(false) }
 
     fun complete() {
         overlay = Overlay.Oem
@@ -67,12 +68,13 @@ fun AppRoot(vm: AppViewModel) {
                 ) notif.launch(Manifest.permission.POST_NOTIFICATIONS) else complete()
             })
             overlay == Overlay.Oem -> OemGuide(ui.name) { overlay = Overlay.None }
+            overlay == Overlay.Consent -> ScrollConsent(ui, onBack = { overlay = if (consentFromSettings) Overlay.Settings else Overlay.None })
             overlay == Overlay.Permissions -> PermissionsScreen(ui, onBack = { overlay = Overlay.Settings })
-            overlay == Overlay.Settings -> SettingsScreen(vm, ui, onBack = { overlay = Overlay.None }, onOem = { overlay = Overlay.Oem }, onPermissions = { overlay = Overlay.Permissions })
+            overlay == Overlay.Settings -> SettingsScreen(vm, ui, onBack = { overlay = Overlay.None }, onOem = { overlay = Overlay.Oem }, onPermissions = { overlay = Overlay.Permissions }, onScroll = { consentFromSettings = true; overlay = Overlay.Consent })
             else -> Column(Modifier.fillMaxSize()) {
                 Column(Modifier.weight(1f).fillMaxWidth().statusBarsPadding().verticalScroll(rememberScrollState()).padding(top = 20.dp, bottom = 12.dp)) {
                     when (tab) {
-                        0 -> HomeTab(vm, ui, signals, onSettings = { overlay = Overlay.Settings }, onOem = { overlay = Overlay.Oem })
+                        0 -> HomeTab(vm, ui, signals, onSettings = { overlay = Overlay.Settings }, onOem = { overlay = Overlay.Oem }, onScroll = { consentFromSettings = false; overlay = Overlay.Consent })
                         1 -> ClosetTab(ui, vm::setClosetPick)
                         else -> ShareTab(ui)
                     }

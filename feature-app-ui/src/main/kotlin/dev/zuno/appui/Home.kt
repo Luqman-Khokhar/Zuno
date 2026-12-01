@@ -21,6 +21,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -44,7 +45,7 @@ import dev.zuno.signals.UsagePermission
 private val appColors = listOf(Color(0xFFE5534B), Color(0xFF5ECF8B), Color(0xFF6FCF97))
 
 @Composable
-fun HomeTab(vm: AppViewModel, ui: UiState, s: Signals, onSettings: () -> Unit, onOem: () -> Unit) {
+fun HomeTab(vm: AppViewModel, ui: UiState, s: Signals, onSettings: () -> Unit, onOem: () -> Unit, onScroll: () -> Unit) {
     val ctx = LocalContext.current
     var preview by rememberSaveable { mutableStateOf<Int?>(null) }
     val live = vm.mood(s, ui)
@@ -99,6 +100,8 @@ fun HomeTab(vm: AppViewModel, ui: UiState, s: Signals, onSettings: () -> Unit, o
 
         ScreenTimeCard(vm, ui, s)
 
+        ScrollCard(vm, ui, onScroll)
+
         Card(bg = ZunoColors.Cream, radius = 18) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(ZunoIcons.Flame, null, tint = ZunoColors.Streak, modifier = Modifier.size(26.dp))
@@ -124,6 +127,44 @@ fun HomeTab(vm: AppViewModel, ui: UiState, s: Signals, onSettings: () -> Unit, o
                     Text(stringResource(R.string.home_oem_body), style = body(13, 400, ZunoColors.Muted))
                     TextButton(onClick = onOem, modifier = Modifier.heightIn(min = 48.dp)) {
                         Text(stringResource(R.string.home_oem_cta), style = body(15, 700, ZunoColors.Primary))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScrollCard(vm: AppViewModel, ui: UiState, onScroll: () -> Unit) {
+    val today by vm.scrollToday.collectAsState()
+    val rows by vm.scrollRows.collectAsState()
+    if (!ui.scrollOn) {
+        Card(bg = ZunoColors.Soft, radius = 18) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.home_scroll_off_title), style = body(15, 700))
+                Text(stringResource(R.string.home_scroll_off_body, ui.name), style = body(13, 400, ZunoColors.Muted))
+                TextButton(onClick = onScroll, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.home_scroll_off_cta), style = body(15, 700, ZunoColors.Primary))
+                }
+            }
+        }
+        return
+    }
+    Card {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.home_scroll_title), style = body(15, 700))
+            if (today.swipes == 0 && today.reels == 0) {
+                Text(stringResource(R.string.home_scroll_empty), style = body(14, 400, ZunoColors.Muted))
+            } else {
+                Text(stringResource(R.string.home_scroll_reels, today.reels), style = display(26))
+                Text(stringResource(R.string.home_scroll_swipes, today.swipes), style = body(13, 400, ZunoColors.Muted))
+                rows.filter { it.count > 0 }.sortedByDescending { it.count }.forEach { r ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(r.label, style = body(14, 600), modifier = Modifier.weight(1f))
+                        Text(
+                            stringResource(R.string.home_scroll_row, r.count, stringResource(if (r.reels) R.string.scroll_unit_reels else R.string.scroll_unit_swipes)),
+                            style = body(14, 700),
+                        )
                     }
                 }
             }

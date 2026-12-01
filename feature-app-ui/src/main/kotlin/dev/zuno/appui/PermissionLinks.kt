@@ -52,6 +52,11 @@ object PermissionLinks {
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg(ctx)),
     )
 
+    fun openAccessibility(ctx: Context) = start(
+        ctx, dev.zuno.signals.ScrollTracking.settingsIntent(),
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg(ctx)),
+    )
+
     fun openBattery(ctx: Context) = start(
         ctx, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg(ctx)),

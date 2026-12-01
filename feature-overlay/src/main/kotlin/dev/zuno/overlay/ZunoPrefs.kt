@@ -11,6 +11,7 @@ object ZunoPrefs {
     private const val FIRST_RUN = "first_run_ms"
     private const val CLOSET = "closet_pick"
     private const val OEM_SEEN = "oem_guide_seen"
+    private const val SCROLL_CONSENT = "scroll_consent"
     const val DEFAULT_NAME = "Buddy"
 
     private fun p(ctx: Context) = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -40,6 +41,13 @@ object ZunoPrefs {
 
     fun setClosetPick(ctx: Context, id: String) {
         p(ctx).edit().putString(CLOSET, id).apply()
+    }
+
+    /** User read the scroll-tracking explanation and chose to turn it on. Android still needs the switch in accessibility settings. */
+    fun scrollConsent(ctx: Context): Boolean = p(ctx).getBoolean(SCROLL_CONSENT, false)
+
+    fun setScrollConsent(ctx: Context) {
+        p(ctx).edit().putBoolean(SCROLL_CONSENT, true).apply()
     }
 
     fun oemGuideSeen(ctx: Context): Boolean = p(ctx).getBoolean(OEM_SEEN, false)

@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import dev.zuno.signals.UsagePermission
 
 @Composable
-fun SettingsScreen(vm: AppViewModel, ui: UiState, onBack: () -> Unit, onOem: () -> Unit, onPermissions: () -> Unit) {
+fun SettingsScreen(vm: AppViewModel, ui: UiState, onBack: () -> Unit, onOem: () -> Unit, onPermissions: () -> Unit, onScroll: () -> Unit) {
     val ctx = LocalContext.current
     BackHandler(onBack = onBack)
     var name by rememberSaveable { mutableStateOf(ui.name) }
@@ -84,6 +84,12 @@ fun SettingsScreen(vm: AppViewModel, ui: UiState, onBack: () -> Unit, onOem: () 
             }
         } }
 
+        Card(Modifier.clickable(role = Role.Button, onClick = onScroll)) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.settings_scroll), style = body(15, 700), modifier = Modifier.weight(1f))
+                Text(stringResource(if (ui.scrollOn) R.string.settings_scroll_on else R.string.settings_scroll_off), style = body(13, 700, ZunoColors.Accent))
+            }
+        }
         val scrollRows by vm.scrollRows.collectAsState()
         ScrollLimitsCard(scrollRows, vm::setScrollLimit)
 
