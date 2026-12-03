@@ -1,6 +1,7 @@
 package dev.zuno.overlay
 
 import android.content.Context
+import android.content.SharedPreferences
 
 /** Tiny settings store shared by app and service. Moves to DataStore in :data when streaks land (M5). */
 object ZunoPrefs {
@@ -12,6 +13,7 @@ object ZunoPrefs {
     private const val CLOSET = "closet_pick"
     private const val OEM_SEEN = "oem_guide_seen"
     private const val SCROLL_CONSENT = "scroll_consent"
+    private const val BLOCK_MODE = "block_mode"
     const val DEFAULT_NAME = "Buddy"
 
     private fun p(ctx: Context) = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -48,6 +50,20 @@ object ZunoPrefs {
 
     fun setScrollConsent(ctx: Context) {
         p(ctx).edit().putBoolean(SCROLL_CONSENT, true).apply()
+    }
+
+    /** false = Zuno Free (full size, flies anywhere), true = Zuno Block (small, home screen icons are solid). */
+    fun blockMode(ctx: Context): Boolean = p(ctx).getBoolean(BLOCK_MODE, false)
+
+    fun setBlockMode(ctx: Context, on: Boolean) {
+        p(ctx).edit().putBoolean(BLOCK_MODE, on).apply()
+    }
+
+    /** Calls [action] when the mode changes, until the returned function is run. */
+    fun watchBlockMode(ctx: Context, action: () -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == BLOCK_MODE) action() }
+        p(ctx).registerOnSharedPreferenceChangeListener(listener)
+        return { p(ctx).unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
     fun oemGuideSeen(ctx: Context): Boolean = p(ctx).getBoolean(OEM_SEEN, false)

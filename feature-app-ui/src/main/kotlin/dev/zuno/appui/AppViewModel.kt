@@ -48,6 +48,7 @@ data class UiState(
     val overlayGranted: Boolean,
     val usageGranted: Boolean,
     val scrollOn: Boolean = false,
+    val blockMode: Boolean = false,
     val notifGranted: Boolean,
     val batteryOk: Boolean,
     val petOut: Boolean,
@@ -84,6 +85,7 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
         overlayGranted = Settings.canDrawOverlays(app),
         usageGranted = UsagePermission.has(app),
         scrollOn = ScrollTracking.isEnabled(app),
+        blockMode = ZunoPrefs.blockMode(app),
         notifGranted = PermissionLinks.notificationsGranted(app),
         batteryOk = PermissionLinks.batteryUnrestricted(app),
         petOut = OverlayService.running,
@@ -133,6 +135,11 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
             }.sortedBy { it.label.lowercase() }
             _scrollRows.value = rows
         }
+    }
+
+    fun setBlockMode(on: Boolean) {
+        ZunoPrefs.setBlockMode(app, on)
+        _ui.update { it.copy(blockMode = on) }
     }
 
     fun setScrollLimit(pkg: String, n: Int) {

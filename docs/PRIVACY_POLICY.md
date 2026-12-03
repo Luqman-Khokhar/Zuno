@@ -1,6 +1,6 @@
 # ZUNO: Screen Time Pet — Privacy Policy
 
-Last updated: 2026-12-01
+Last updated: 2026-12-03
 
 ZUNO is a virtual pet that lives on your Android screen and reacts to your phone habits. **All data stays on your device. ZUNO has no accounts, no servers, no analytics and no ads, and it never sends data anywhere.**
 
@@ -10,7 +10,7 @@ ZUNO is a virtual pet that lives on your Android screen and reacts to your phone
 |---|---|---|
 | Display over other apps | Draws the pet on top of your apps | Does not read or record what is on screen |
 | Usage access | Reads how long each app was in the foreground, to compute screen time, streaks and the pet's mood | Does not read app content, messages, files or browsing |
-| Accessibility service (optional, off by default) | Counts how many times you swipe, and how many reels you watch, in a fixed list of social apps (Instagram, TikTok, YouTube, Facebook, Snapchat, X, Reddit). Also sees the swipe direction so the pet can look up or down | Does not read text, messages, names, photos or anything shown on screen. Does not record what you type or tap. Ignores every app that is not on the list. Does not send anything anywhere. You switch it on and off yourself in Android accessibility settings |
+| Accessibility service (optional, off by default) | Counts how many times you swipe, and how many reels you watch, in a fixed list of social apps (Instagram, TikTok, YouTube, Facebook, Snapchat, X, Reddit). Also sees the swipe direction so the pet can act it out. Only if you choose the Zuno Block play mode: checks which app is in front and, when it is your launcher (home screen, folders, app list), reads the positions of its icons so the pet can bump into them; positions are used live and never stored | Does not read text, messages, names or photos. Does not record what you type or tap. Scroll counting ignores every app that is not on the list. Does not send anything anywhere. You switch it on and off yourself in Android accessibility settings |
 | Notifications | Shows the pet's status in the status bar | — |
 | Foreground service | Keeps the pet running while it is on screen | — |
 | Battery level, charging and temperature | Changes the pet's mood (for example low battery) | — |

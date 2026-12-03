@@ -56,6 +56,29 @@ class PetMotion(private val dp: Float, private val rng: Random = Random.Default)
     private val maxX get() = max(0f, screenW - w)
     private val maxY get() = max(0f, floorY - h)
 
+    private var blocks: List<Block> = emptyList()
+    private var perch: Block? = null
+    private var insetX = 0f
+    private var insetTop = 0f
+    private var insetBottom = 0f
+
+    /** Empty space between the window edges and the body, used when hitting blocks. */
+    fun setBodyInsets(side: Float, top: Float, bottom: Float) {
+        insetX = side
+        insetTop = top
+        insetBottom = bottom
+    }
+
+    /** Replace the solid blocks. If the one he stands on is gone, he drops. */
+    fun setBlocks(next: List<Block>) {
+        blocks = next
+        val p = perch ?: return
+        if (p !in next) {
+            perch = null
+            if (behavior == Behavior.Idle || behavior == Behavior.Walk) drop(0f)
+        }
+    }
+
     fun setSize(w: Int, h: Int) {
         this.w = w.toFloat()
         this.h = h.toFloat()
@@ -65,10 +88,11 @@ class PetMotion(private val dp: Float, private val rng: Random = Random.Default)
         this.screenW = screenW.toFloat()
         this.floorY = floorY.toFloat()
         x = x.coerceIn(0f, maxX)
-        y = if (behavior == Behavior.Walk || behavior == Behavior.Idle) maxY else y.coerceIn(0f, maxY)
+        y = if (perch == null && (behavior == Behavior.Walk || behavior == Behavior.Idle)) maxY else y.coerceIn(0f, maxY)
     }
 
     fun placeOnFloor(atX: Float) {
+        perch = null
         x = atX.coerceIn(0f, maxX)
         y = maxY
         startIdle()
@@ -81,6 +105,12 @@ class PetMotion(private val dp: Float, private val rng: Random = Random.Default)
                 if (x <= 0f) { x = 0f; turn(1) } else if (x >= maxX) { x = maxX; turn(-1) }
                 timer -= dt
                 if (timer <= 0f) startIdle()
+                perch?.let {
+                    if (!over(it)) {
+                        perch = null
+                        drop(dir * WALK_SPEED * dp * speedScale)
+                    }
+                }
             }
             Behavior.Idle -> {
                 timer -= dt
@@ -97,6 +127,7 @@ class PetMotion(private val dp: Float, private val rng: Random = Random.Default)
     }
 
     fun grab() {
+        perch = null
         behavior = Behavior.Dragged
         vx = 0f
         vy = 0f
@@ -123,25 +154,67 @@ class PetMotion(private val dp: Float, private val rng: Random = Random.Default)
     }
 
     private fun fall(dt: Float) {
+        perch = null
         vy += GRAVITY * dp * dt
+        val fromX = x
+        val fromY = y
         x += vx * dt
         y += vy * dt
         if (x < 0f) { x = 0f; vx = abs(vx) * BOUNCE } else if (x > maxX) { x = maxX; vx = -abs(vx) * BOUNCE }
         if (y < 0f) { y = 0f; vy = abs(vy) * BOUNCE }
+        for (b in blocks) hit(b, fromX, fromY, dt)
         if (y >= maxY) {
             y = maxY
-            if (vy > MIN_BOUNCE_SPEED * dp) {
-                vy = -vy * BOUNCE
-                hopT = LAND_START
-            } else {
-                vy = 0f
-            }
-            vx *= max(0f, 1f - FLOOR_FRICTION * dt)
-            if (vy == 0f && abs(vx) < 12f * dp) {
-                vx = 0f
-                startIdle()
+            land(dt)
+        }
+    }
+
+    private fun land(dt: Float) {
+        if (vy > MIN_BOUNCE_SPEED * dp) {
+            vy = -vy * BOUNCE
+            hopT = LAND_START
+        } else {
+            vy = 0f
+        }
+        vx *= max(0f, 1f - FLOOR_FRICTION * dt)
+        if (vy == 0f && abs(vx) < 12f * dp) {
+            vx = 0f
+            startIdle()
+        }
+    }
+
+    /** Only a side crossed during this step is solid, so a pet dropped inside a block falls out of it. */
+    private fun hit(b: Block, fromX: Float, fromY: Float, dt: Float) {
+        val feet = y + h - insetBottom
+        val fromFeet = fromY + h - insetBottom
+        val head = y + insetTop
+        val fromHead = fromY + insetTop
+        if (vy >= 0f && fromFeet <= b.top + EDGE && feet >= b.top && over(b)) {
+            y = b.top - h + insetBottom
+            land(dt)
+            if (vy == 0f) perch = b
+        } else if (vy < 0f && fromHead >= b.bottom - EDGE && head < b.bottom && over(b)) {
+            y = b.bottom - insetTop
+            vy = -vy * BOUNCE
+        } else if (feet > b.top + EDGE && head < b.bottom - EDGE) {
+            val side = w - insetX
+            if (vx > 0f && fromX + side <= b.left + EDGE && x + side > b.left) {
+                x = b.left - side
+                vx = -vx * BOUNCE
+            } else if (vx < 0f && fromX + insetX >= b.right - EDGE && x + insetX < b.right) {
+                x = b.right - insetX
+                vx = -vx * BOUNCE
             }
         }
+    }
+
+    /** His middle is above [b]. */
+    private fun over(b: Block) = x + w / 2f in b.left..b.right
+
+    private fun drop(velX: Float) {
+        behavior = Behavior.Falling
+        vx = velX
+        vy = 0f
     }
 
     private fun startIdle() {
@@ -202,6 +275,7 @@ class PetMotion(private val dp: Float, private val rng: Random = Random.Default)
         const val FLOOR_FRICTION = 6f
         const val MAX_THROW = 3000f
         const val HOP_HEIGHT = 28f
+        private const val EDGE = 0.5f
         private const val HOP_WINDUP = 0.10f
         private const val LAND_START = 0.40f
         private const val HOP_END = 0.50f

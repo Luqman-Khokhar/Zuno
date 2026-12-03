@@ -7,15 +7,23 @@ import dev.zuno.brain.ScrollSurfaces
 
 /**
  * Counts swipes and reels in a fixed list of social apps. Reads only the package name, scroll
- * direction, list position and the scrolled view's id. Never reads text or any screen content.
+ * direction, list position and the scrolled view's id. Never reads text. In Zuno Block mode [IconScanner] also reads the launcher's icon rectangles.
  */
 class ScrollTrackerService : AccessibilityService() {
     private val counter = ScrollCounter()
     private lateinit var store: ScrollStore
 
+    private val icons = IconScanner(this)
+
     override fun onServiceConnected() {
         store = ScrollStore(this)
         store.prune()
+        icons.start()
+    }
+
+    override fun onDestroy() {
+        icons.stop()
+        super.onDestroy()
     }
 
     override fun onAccessibilityEvent(e: AccessibilityEvent) {

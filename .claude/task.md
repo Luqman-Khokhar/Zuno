@@ -24,6 +24,8 @@ Android overlay pet (Kotlin native, min SDK 26) that lives on top of the phone s
 
 - Scroll animations (owner, 2026-12-03): while scrolling tracked apps he sits and watches in every mood; mood art returns when he walks again. 6 swipes in 5 s = spin, fall, knocked out, get up. Replaces the old lean and the planned look_up/look_down stills. Sheets built by tools/process_grid.py from GPT grids. Device-verified on Infinix X6880 (Instagram Reels).
 
+- Play modes (owner, 2026-12-03): Settings "How he plays": Zuno Free (default, full size, no collisions) or Zuno Block (small, default-launcher icons are solid via accessibility, own disclosure dialog, launcher added to service packages only while active, positions never stored). Policy/listing text updated. Verified on Infinix XOS only.
+
 ## Done criteria per milestone
 M1: overlay permission, foreground service, pet-sized overlay, walk sheet playing, walks + turns at edges, tap bounce, drag+gravity, tested on a low-end device.
 M2: battery/time signals -> moods. M3: usage + escalation + goal. M4: onboarding + 3 tabs + notification + OEM guide. M5: share card, streaks/unlocks, privacy policy, Play listing.

@@ -47,6 +47,7 @@ fun ScrollConsent(ui: UiState, onBack: () -> Unit) {
             Text(stringResource(R.string.consent_does_1), style = body(14))
             Text(stringResource(R.string.consent_does_2), style = body(14))
             Text(stringResource(R.string.consent_does_3), style = body(14))
+            Text(stringResource(R.string.consent_does_4), style = body(14))
         } }
         Card { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.consent_never_title), style = body(15, 700))

@@ -9,6 +9,7 @@ import android.view.Gravity
 import android.view.WindowInsets
 import android.view.WindowManager
 import dev.zuno.brain.Behavior
+import dev.zuno.brain.Block
 import dev.zuno.brain.Mood
 import dev.zuno.brain.PetMotion
 import dev.zuno.brain.ScrollAct
@@ -19,19 +20,20 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Owns the overlay window and the frame loop. Window is pet-sized only, so touches elsewhere pass through. */
-class PetOverlay(private val ctx: Context) {
+class PetOverlay(private val ctx: Context, small: Boolean = false) {
 
     private val wm = ctx.getSystemService(WindowManager::class.java)
     private val density = ctx.resources.displayMetrics.density
-    private val sheet = SpriteSheet.load(ctx, CELL_PX_DP * density)
+    private val cellDp = if (small) SMALL_CELL_PX_DP else CELL_PX_DP
+    private val sheet = SpriteSheet.load(ctx, cellDp * density)
     private val motion = PetMotion(density)
     private val stills = mapOf(
-        Mood.LowBattery to SpriteSheet.loadStill(ctx, "zuno/moods/low_battery.png", CELL_PX_DP * density),
+        Mood.LowBattery to SpriteSheet.loadStill(ctx, "zuno/moods/low_battery.png", cellDp * density),
     )
     private val moodSheets = mapOf(
-        Mood.Sleepy to SpriteSheet.load(ctx, CELL_PX_DP * density, "walk_sleepy"),
-        Mood.Exhausted to SpriteSheet.load(ctx, CELL_PX_DP * density, "walk_exhausted"),
-        Mood.Zombie to SpriteSheet.load(ctx, CELL_PX_DP * density, "walk_zombie"),
+        Mood.Sleepy to SpriteSheet.load(ctx, cellDp * density, "walk_sleepy"),
+        Mood.Exhausted to SpriteSheet.load(ctx, cellDp * density, "walk_exhausted"),
+        Mood.Zombie to SpriteSheet.load(ctx, cellDp * density, "walk_zombie"),
     )
     private val performer = ScrollPerformer()
     private val actSheets = HashMap<ScrollAct, SpriteSheet>()
@@ -125,6 +127,8 @@ class PetOverlay(private val ctx: Context) {
         syncAct()
     }
 
+    fun setBlocks(blocks: List<Block>) = motion.setBlocks(blocks)
+
     fun setMood(mood: Mood) {
         view.mood = mood
         motion.canWalk = performer.act == ScrollAct.None
@@ -156,7 +160,7 @@ class PetOverlay(private val ctx: Context) {
     private fun syncAct() {
         val act = performer.act
         val next = if (act == ScrollAct.None) null else actSheets.getOrPut(act) {
-            SpriteSheet.load(ctx, CELL_PX_DP * density, actAsset(act), fullCell = true)
+            SpriteSheet.load(ctx, cellDp * density, actAsset(act), fullCell = true)
         }
         motion.canWalk = next == null
         view.actMs = next?.let { min((performer.elapsed * 1000f).toInt(), if (act.onceMs != null) it.totalMs - 1 else Int.MAX_VALUE) } ?: 0
@@ -185,7 +189,7 @@ class PetOverlay(private val ctx: Context) {
         var ny = (motion.y + motion.hopOffset).roundToInt()
         view.actSheet?.let {
             // Same cell, wider crop: keep the feet where they are and the whole animation on screen.
-            val k = CELL_PX_DP * density
+            val k = cellDp * density
             nx = (nx - (SpriteSheet.WALK_CROP_X * k).roundToInt()).coerceIn(0, max(0, screenW - it.frameW))
             ny -= (SpriteSheet.WALK_CROP_Y * k).roundToInt()
         }
@@ -216,6 +220,8 @@ class PetOverlay(private val ctx: Context) {
             nav = max(0, real.heightPixels - app.heightPixels)
         }
         motion.setSize(sheet.frameW, sheet.frameH)
+        val k = cellDp * density
+        motion.setBodyInsets(BODY_SIDE * k, BODY_TOP * k, BODY_BOTTOM * k)
         motion.setBounds(w, h - nav)
         screenW = w
     }
@@ -223,5 +229,11 @@ class PetOverlay(private val ctx: Context) {
     companion object {
         /** dp per sheet pixel: 0.5 -> 256px cell shows as 128dp, pet ~93dp tall. */
         private const val CELL_PX_DP = 0.5f
+        /** Zuno Block: about the height of a home screen icon. */
+        private const val SMALL_CELL_PX_DP = 0.32f
+        /** Empty cell px around the walking body inside the cropped window. */
+        private const val BODY_SIDE = 27f
+        private const val BODY_TOP = 12f
+        private const val BODY_BOTTOM = 4f
     }
 }

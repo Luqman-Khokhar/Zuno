@@ -22,6 +22,7 @@ import dev.zuno.brain.Mood
 import dev.zuno.brain.MoodResolver
 import dev.zuno.brain.Signals
 import dev.zuno.brain.Usage
+import dev.zuno.signals.BlockBus
 import dev.zuno.signals.ScrollBus
 import dev.zuno.signals.SignalBus
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +35,9 @@ import kotlinx.coroutines.flow.collect
 class OverlayService : Service() {
 
     private var overlay: PetOverlay? = null
+    private var mood = Mood.Normal
+    private var awake = false
+    private var unwatchMode: (() -> Unit)? = null
     private lateinit var bus: SignalBus
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -56,15 +60,18 @@ class OverlayService : Service() {
             return
         }
         bus = SignalBus(this)
-        overlay = PetOverlay(this).also { it.show() }
+        overlay = newOverlay()
+        unwatchMode = ZunoPrefs.watchBlockMode(this) { changeMode() }
         scope.launch {
             bus.signals.collect {
                 val mood = MoodResolver.resolve(it, BrainConfig(goalMin = ZunoPrefs.goalMin(this@OverlayService)))
+                this@OverlayService.mood = mood
                 overlay?.setMood(mood)
                 updateNotification(it, mood)
             }
         }
         scope.launch { ScrollBus.swipes.collect { overlay?.onSwipe(it.dir, it.newSwipe) } }
+        scope.launch { BlockBus.blocks.collect { overlay?.setBlocks(if (ZunoPrefs.blockMode(this@OverlayService)) it else emptyList()) } }
         if (getSystemService(PowerManager::class.java).isInteractive) resumeAll()
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
@@ -90,19 +97,41 @@ class OverlayService : Service() {
         running = false
         runCatching { unregisterReceiver(screenReceiver) }
         scope.cancel()
+        unwatchMode?.invoke()
+        BlockBus.wanted = false
         if (::bus.isInitialized) bus.stop()
         overlay?.hide()
         overlay = null
         super.onDestroy()
     }
 
+    private fun newOverlay() = PetOverlay(this, ZunoPrefs.blockMode(this)).also { it.show() }
+
+    /** Zuno Free and Zuno Block differ in size, so the pet window is rebuilt. */
+    private fun changeMode() {
+        if (!Settings.canDrawOverlays(this)) {
+            stopSelf()
+            return
+        }
+        overlay?.hide()
+        overlay = newOverlay().also {
+            it.setMood(mood)
+            if (ZunoPrefs.blockMode(this)) it.setBlocks(BlockBus.blocks.value)
+        }
+        if (awake) resumeAll()
+    }
+
     private fun resumeAll() {
+        awake = true
         bus.start()
+        BlockBus.wanted = ZunoPrefs.blockMode(this)
         overlay?.resume()
     }
 
     private fun pauseAll() {
+        awake = false
         overlay?.pause()
+        BlockBus.wanted = false
         bus.stop()
     }
 
