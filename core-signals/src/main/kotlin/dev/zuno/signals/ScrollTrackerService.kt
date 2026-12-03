@@ -26,7 +26,7 @@ class ScrollTrackerService : AccessibilityService() {
         @Suppress("DEPRECATION") src?.recycle()
         val surface = ScrollSurfaces.classify(pkg, viewId) ?: return
         val o = counter.onScroll(pkg, surface, e.scrollDeltaY, e.fromIndex, System.currentTimeMillis())
-        o.dir?.let { ScrollBus.emit(it) }
+        o.dir?.let { ScrollBus.emit(it, o.newSwipe) }
         if (o.newSwipe || o.reelAdvance) store.add(pkg, if (o.newSwipe) 1 else 0, if (o.reelAdvance) 1 else 0)
     }
 

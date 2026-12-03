@@ -11,11 +11,9 @@ import android.graphics.Bitmap
 import dev.zuno.brain.Behavior
 import dev.zuno.brain.Mood
 import dev.zuno.brain.PetMotion
-import dev.zuno.brain.ScrollDir
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.hypot
-import kotlin.math.max
 import kotlin.math.sin
 
 class PetView(
@@ -27,18 +25,19 @@ class PetView(
 ) : View(ctx) {
 
     var mood = Mood.Normal
+    /** Scroll animation to draw instead of the mood art, with the time spent in it. */
+    var actSheet: SpriteSheet? = null
+    var actMs = 0
+    var onGrab: () -> Unit = {}
     private val bobPx = 3f * ctx.resources.displayMetrics.density
 
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val src = Rect()
     private val dst = Rect(0, 0, sheet.frameW, sheet.frameH)
+    private val actDst = Rect()
     private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
     private var clock = 0f
     private var walkMs = 0f
-    private var lookDir: ScrollDir? = null
-    private var lookT = 0f
-    val lookActive: Boolean get() = lookT > 0f
-    var lookStills: Map<ScrollDir, Bitmap> = emptyMap()
 
     private var downX = 0f
     private var downY = 0f
@@ -51,19 +50,20 @@ class PetView(
     private var velY = 0f
     private var dragging = false
 
-    /** Pet watches a swipe: Up = something passes upward, Down = downward. Decays by itself. */
-    fun look(dir: ScrollDir) {
-        lookDir = dir
-        lookT = 1f
-    }
-
     fun advance(dt: Float) {
         clock += dt
-        if (lookT > 0f) lookT = max(0f, lookT - dt / 0.8f)
         if (motion.behavior == Behavior.Walk) walkMs += dt * 1000f
     }
 
+    private fun drawAct(canvas: Canvas, a: SpriteSheet) {
+        val f = a.frameAt(actMs)
+        src.set(f * a.frameW, 0, (f + 1) * a.frameW, a.frameH)
+        actDst.set(0, 0, a.frameW, a.frameH)
+        canvas.drawBitmap(a.bitmap, src, actDst, paint)
+    }
+
     override fun onDraw(canvas: Canvas) {
+        actSheet?.let { drawAct(canvas, it); return }
         val cur = moodSheets[mood] ?: sheet
         val frame = if (motion.behavior == Behavior.Walk) cur.frameAt(walkMs.toInt()) else 0
         src.set(frame * sheet.frameW, 0, (frame + 1) * sheet.frameW, sheet.frameH)
@@ -71,16 +71,7 @@ class PetView(
         canvas.save()
         if (!motion.facingRight) canvas.scale(-1f, 1f, width / 2f, 0f)
         canvas.scale(motion.squashX, motion.squashY * breath, width / 2f, height.toFloat())
-        val ld = lookDir
-        val lookStill = if (lookT > 0f && ld != null && mood == Mood.Normal) lookStills[ld] else null
-        if (lookT > 0f && ld != null && lookStill == null) {
-            // No look art yet: lean back for up, forward for down, easing out.
-            val e = lookT * lookT * (3f - 2f * lookT)
-            val sign = if (ld == ScrollDir.Up) -1f else 1f
-            canvas.rotate(sign * 6f * e, width / 2f, height.toFloat())
-            canvas.scale(1f, 1f + (if (ld == ScrollDir.Up) 0.03f else -0.03f) * e, width / 2f, height.toFloat())
-        }
-        val still = lookStill ?: stills[mood]
+        val still = stills[mood]
         if (still != null) {
             val bob = if (motion.behavior == Behavior.Walk) -abs(sin(walkMs / 1000f * 4f * PI.toFloat())) * bobPx else 0f
             canvas.drawBitmap(still, 0f, bob, paint)
@@ -102,6 +93,7 @@ class PetView(
             MotionEvent.ACTION_MOVE -> {
                 if (!dragging && hypot(e.rawX - downX, e.rawY - downY) > slop) {
                     dragging = true
+                    onGrab()
                     motion.grab()
                 }
                 if (dragging) {

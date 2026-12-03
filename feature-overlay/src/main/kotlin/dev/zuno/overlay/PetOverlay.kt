@@ -11,7 +11,9 @@ import android.view.WindowManager
 import dev.zuno.brain.Behavior
 import dev.zuno.brain.Mood
 import dev.zuno.brain.PetMotion
+import dev.zuno.brain.ScrollAct
 import dev.zuno.brain.ScrollDir
+import dev.zuno.brain.ScrollPerformer
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -31,9 +33,13 @@ class PetOverlay(private val ctx: Context) {
         Mood.Exhausted to SpriteSheet.load(ctx, CELL_PX_DP * density, "walk_exhausted"),
         Mood.Zombie to SpriteSheet.load(ctx, CELL_PX_DP * density, "walk_zombie"),
     )
+    private val performer = ScrollPerformer()
+    private val actSheets = HashMap<ScrollAct, SpriteSheet>()
     private val view = PetView(ctx, sheet, motion, stills, moodSheets).also { v ->
-        v.lookStills = listOf(ScrollDir.Up to "zuno/moods/look_up.png", ScrollDir.Down to "zuno/moods/look_down.png")
-            .mapNotNull { (d, p) -> runCatching { SpriteSheet.loadStill(ctx, p, CELL_PX_DP * density) }.getOrNull()?.let { d to it } }.toMap()
+        v.onGrab = {
+            performer.reset()
+            syncAct()
+        }
     }
     private val choreographer = Choreographer.getInstance()
 
@@ -58,6 +64,7 @@ class PetOverlay(private val ctx: Context) {
     private var lastNanos = 0L
     private var lastX = Int.MIN_VALUE
     private var lastY = Int.MIN_VALUE
+    private var screenW = 0
 
     private val frameCb = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
@@ -66,11 +73,13 @@ class PetOverlay(private val ctx: Context) {
             val dt = (frameTimeNanos - lastNanos) / 1_000_000_000f
             val interval = when {
                 motion.behavior == Behavior.Dragged -> 0f
-                motion.isActive || view.lookActive -> 1f / 30f
+                motion.isActive || performer.act != ScrollAct.None -> 1f / 30f
                 else -> 1f / 10f
             }
             if (dt >= interval - 0.004f) {
                 lastNanos = frameTimeNanos
+                // The swipe window and act timings follow real time, also at the 10 fps idle rate.
+                performer.step(min(dt, 0.25f))
                 tick(min(dt, 0.05f))
             }
             choreographer.postFrameCallback(this)
@@ -94,6 +103,9 @@ class PetOverlay(private val ctx: Context) {
     }
 
     fun pause() {
+        performer.reset()
+        syncAct()
+        actSheets.clear()
         running = false
         choreographer.removeFrameCallback(frameCb)
     }
@@ -106,13 +118,16 @@ class PetOverlay(private val ctx: Context) {
         }
     }
 
-    fun onSwipe(dir: ScrollDir) {
-        view.look(dir)
+    fun onSwipe(dir: ScrollDir, newSwipe: Boolean) {
+        if (motion.behavior == Behavior.Dragged || motion.behavior == Behavior.Falling) return
+        // He sits and watches in every mood; the mood art returns when he gets up.
+        performer.onScroll(dir, newSwipe)
+        syncAct()
     }
 
     fun setMood(mood: Mood) {
         view.mood = mood
-        motion.canWalk = true
+        motion.canWalk = performer.act == ScrollAct.None
         motion.speedScale = when (mood) {
             Mood.LowBattery -> 0.5f
             Mood.Zombie -> 0.4f
@@ -131,14 +146,49 @@ class PetOverlay(private val ctx: Context) {
 
     private fun tick(dt: Float) {
         motion.step(dt)
+        syncAct()
         view.advance(dt)
         applyPosition()
         view.invalidate()
     }
 
+    /** Swaps the view to the current scroll animation. The window grows to the full cell while one plays. */
+    private fun syncAct() {
+        val act = performer.act
+        val next = if (act == ScrollAct.None) null else actSheets.getOrPut(act) {
+            SpriteSheet.load(ctx, CELL_PX_DP * density, actAsset(act), fullCell = true)
+        }
+        motion.canWalk = next == null
+        view.actMs = next?.let { min((performer.elapsed * 1000f).toInt(), if (act.onceMs != null) it.totalMs - 1 else Int.MAX_VALUE) } ?: 0
+        if (view.actSheet === next) return
+        view.actSheet = next
+        lp.width = next?.frameW ?: sheet.frameW
+        lp.height = next?.frameH ?: sheet.frameH
+        lastX = Int.MIN_VALUE
+        applyPosition()
+        view.invalidate()
+    }
+
+    private fun actAsset(act: ScrollAct) = when (act) {
+        ScrollAct.Up -> "scroll_up"
+        ScrollAct.Down -> "scroll_down"
+        ScrollAct.Peek -> "scroll_peek"
+        ScrollAct.Spin -> "scroll_spin"
+        ScrollAct.Fall -> "scroll_fall"
+        ScrollAct.KnockedOut -> "scroll_ko"
+        ScrollAct.GetUp -> "scroll_getup"
+        ScrollAct.Watch, ScrollAct.None -> "scroll_watch"
+    }
+
     private fun applyPosition() {
-        val nx = motion.x.roundToInt()
-        val ny = (motion.y + motion.hopOffset).roundToInt()
+        var nx = motion.x.roundToInt()
+        var ny = (motion.y + motion.hopOffset).roundToInt()
+        view.actSheet?.let {
+            // Same cell, wider crop: keep the feet where they are and the whole animation on screen.
+            val k = CELL_PX_DP * density
+            nx = (nx - (SpriteSheet.WALK_CROP_X * k).roundToInt()).coerceIn(0, max(0, screenW - it.frameW))
+            ny -= (SpriteSheet.WALK_CROP_Y * k).roundToInt()
+        }
         if (nx == lastX && ny == lastY) return
         lastX = nx
         lastY = ny
@@ -167,6 +217,7 @@ class PetOverlay(private val ctx: Context) {
         }
         motion.setSize(sheet.frameW, sheet.frameH)
         motion.setBounds(w, h - nav)
+        screenW = w
     }
 
     companion object {

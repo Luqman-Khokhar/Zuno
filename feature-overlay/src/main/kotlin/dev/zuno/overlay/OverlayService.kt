@@ -64,7 +64,7 @@ class OverlayService : Service() {
                 updateNotification(it, mood)
             }
         }
-        scope.launch { ScrollBus.swipes.collect { overlay?.onSwipe(it) } }
+        scope.launch { ScrollBus.swipes.collect { overlay?.onSwipe(it.dir, it.newSwipe) } }
         if (getSystemService(PowerManager::class.java).isInteractive) resumeAll()
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)

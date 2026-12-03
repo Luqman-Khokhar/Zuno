@@ -22,6 +22,8 @@ Android overlay pet (Kotlin native, min SDK 26) that lives on top of the phone s
 
 - SCOPE CHANGE (owner, 2026-12-01): ship ONCE when the app is fully complete (no early launch), and scroll tracking is IN scope. Opt-in AccessibilityService (:core-signals ScrollTrackerService) counts swipes per app and Instagram reels (no screen content read), pet looks up/down on swipes, reel count drives mood + Home. Accepted risk: Play AccessibilityService review, privacy policy/Data Safety/onboarding copy must be rewritten before release. Instagram Reels id `clips_viewer_view_pager` verified on Infinix X6880; other apps count swipes only. Steps: 1 counter+store (done, device-verified), 2 pet eyes follow swipes, 3 reel-driven moods, 4 Home count + consent screen + policy.
 
+- Scroll animations (owner, 2026-12-03): while scrolling tracked apps he sits and watches in every mood; mood art returns when he walks again. 6 swipes in 5 s = spin, fall, knocked out, get up. Replaces the old lean and the planned look_up/look_down stills. Sheets built by tools/process_grid.py from GPT grids. Device-verified on Infinix X6880 (Instagram Reels).
+
 ## Done criteria per milestone
 M1: overlay permission, foreground service, pet-sized overlay, walk sheet playing, walks + turns at edges, tap bounce, drag+gravity, tested on a low-end device.
 M2: battery/time signals -> moods. M3: usage + escalation + goal. M4: onboarding + 3 tabs + notification + OEM guide. M5: share card, streaks/unlocks, privacy policy, Play listing.
