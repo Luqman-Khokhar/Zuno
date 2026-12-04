@@ -8,5 +8,8 @@ object BlockBus {
     /** True while a Zuno Block pet is on screen and awake. */
     @Volatile var wanted = false
 
+    /** True while the icon power editor, a full-screen window of ours, is up over the home screen. */
+    @Volatile var editing = false
+
     val blocks = MutableStateFlow<List<Block>>(emptyList())
 }

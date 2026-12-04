@@ -19,6 +19,7 @@ class IconScanner(private val service: AccessibilityService) {
     private var home: String? = null
     private var trackedOnly: Array<String>? = null
     private var watching = false
+    private var blind = 0
 
     private val tick = object : Runnable {
         override fun run() {
@@ -56,11 +57,18 @@ class IconScanner(private val service: AccessibilityService) {
     }
 
     private fun scan() {
-        val root = service.rootInActiveWindow ?: return
+        val root = service.rootInActiveWindow
+        if (root == null) {
+            // Apps we are not allowed to read show up as nothing at all. One empty tick can be a blink.
+            if (++blind >= 2) publish(emptyList())
+            return
+        }
+        blind = 0
         val screen = service.resources.displayMetrics
         val pkg = root.packageName?.toString()
         if (pkg == service.packageName) {
-            // The pet's own small window turns active while he is touched: keep what we had.
+            // The pet's own small window turns active while he is touched, and so does the power editor: keep what we had.
+            if (BlockBus.editing) return
             val r = Rect().also { root.getBoundsInScreen(it) }
             if (r.width() >= screen.widthPixels) publish(emptyList())
             return
