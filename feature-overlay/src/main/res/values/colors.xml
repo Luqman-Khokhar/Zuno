@@ -11,4 +11,10 @@
     <color name="arena_top">#FF1A1033</color>
     <color name="arena_bottom">#FF4A2C85</color>
     <color name="arena_tile">#FF6A3FD0</color>
+    <color name="bubble_bg">#FFFFFFFF</color>
+    <color name="bubble_track">#FFEEE5FF</color>
+    <color name="bubble_primary">#FF3B1F6E</color>
+    <color name="stat_mood">#FF6A3FD0</color>
+    <color name="stat_energy">#FFE0A800</color>
+    <color name="stat_health">#FF2E9E62</color>
 </resources>

@@ -37,8 +37,22 @@ object Habits {
         return n
     }
 
+    /** Longest run of consecutive under-goal days ever closed before [today]. */
+    fun bestStreak(days: List<DayRecord>, today: Long): Int {
+        var best = 0
+        var run = 0
+        var last = Long.MIN_VALUE
+        for (d in days.filter { it.epochDay < today }.sortedBy { it.epochDay }) {
+            run = if (!d.underGoal) 0 else if (d.epochDay == last + 1) run + 1 else 1
+            last = d.epochDay
+            best = maxOf(best, run)
+        }
+        return best
+    }
+
+    /** Earned once, kept for good: judged on the whole history, not the current run. */
     fun unlocked(days: List<DayRecord>, today: Long): Set<String> {
-        val s = streak(days, today)
+        val s = bestStreak(days, today)
         val out = HashSet<String>()
         if (s >= 7) { out += SHADES; out += CAPE }
         if (days.count { it.underGoal } >= 10) out += SCARF

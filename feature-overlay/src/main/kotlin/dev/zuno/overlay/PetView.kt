@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.view.MotionEvent
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewConfiguration
 import android.graphics.Bitmap
@@ -29,6 +30,19 @@ class PetView(
     var actSheet: SpriteSheet? = null
     var actMs = 0
     var onGrab: () -> Unit = {}
+    /** After any touch, once it has been applied. */
+    var onTouched: () -> Unit = {}
+    /** True when the long press did something; false leaves the touch an ordinary one. */
+    var onLongPress: () -> Boolean = { false }
+    /** The finger moved off after a long press: it is a drag after all. */
+    var onHoldDragged: () -> Unit = {}
+    /** A flick-style drag ended: finger x and sideways speed. */
+    var onReleased: (Float, Float) -> Unit = { _, _ -> }
+    private var held = false
+    private val longPress = Runnable {
+        held = onLongPress()
+        if (held) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+    }
     var onDoubleTap: () -> Unit = {}
     /** Asked as a drag starts; false leaves him alone for this touch. */
     var mayGrab: () -> Boolean = { true }
@@ -105,8 +119,16 @@ class PetView(
                 velX = 0f; velY = 0f
                 dragging = false
                 refused = false
+                held = false
+                postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
             }
             MotionEvent.ACTION_MOVE -> {
+                if (held) {
+                    if (hypot(e.rawX - downX, e.rawY - downY) <= slop) return true
+                    held = false
+                    onHoldDragged()
+                }
+                if (hypot(e.rawX - downX, e.rawY - downY) > slop) removeCallbacks(longPress)
                 if (!dragging && !refused && hypot(e.rawX - downX, e.rawY - downY) > slop) refused = !mayGrab()
                 if (!dragging && !refused && hypot(e.rawX - downX, e.rawY - downY) > slop) {
                     dragging = true
@@ -128,12 +150,15 @@ class PetView(
                 }
             }
             MotionEvent.ACTION_UP -> {
+                removeCallbacks(longPress)
+                if (held) return true
                 val s = pull
                 if (dragging && s != null) {
                     s.shoot(downX, downY, e.rawX, e.rawY)
                 } else if (dragging) {
                     val stale = e.eventTime - lastT > 80
                     motion.release(if (stale) 0f else velX, if (stale) 0f else velY)
+                    onReleased(e.rawX, if (stale) 0f else velX)
                 } else if (!refused) {
                     if (e.eventTime - lastTap < ViewConfiguration.getDoubleTapTimeout()) {
                         lastTap = 0L
@@ -146,11 +171,14 @@ class PetView(
                 dragging = false
             }
             MotionEvent.ACTION_CANCEL -> {
+                removeCallbacks(longPress)
                 pull?.cancel()
                 if (dragging) motion.release(0f, 0f)
                 dragging = false
             }
         }
+        // A finger resting before a drag starts changes nothing; anything else may change his pace.
+        if (e.actionMasked != MotionEvent.ACTION_MOVE || dragging) onTouched()
         return true
     }
 }

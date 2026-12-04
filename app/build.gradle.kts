@@ -35,7 +35,7 @@ android {
     }
     buildTypes {
         release {
-            // R8 stays off until the release build is smoke-tested on a device (Room/Compose keep rules).
+            // R8 on: smoke-test the release build on a device after dependency changes (Room/Compose keep rules).
             isMinifyEnabled = true
             signingConfigs.findByName("release")?.let { signingConfig = it }
         }

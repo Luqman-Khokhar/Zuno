@@ -15,6 +15,7 @@ import dev.zuno.brain.Behavior
 import dev.zuno.brain.Block
 import dev.zuno.brain.Effects
 import dev.zuno.brain.FxSlot
+import dev.zuno.brain.HideRules
 import dev.zuno.brain.Mood
 import dev.zuno.brain.PetMotion
 import dev.zuno.brain.Pads
@@ -97,6 +98,10 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         Mood.Zombie to SpriteSheet.load(ctx, cellDp * density, "walk_zombie"),
     )
     private val performer = ScrollPerformer()
+    /** Set by the service: what the bubble shows, and what "hide him" does. */
+    var status: () -> PetStatus? = { null }
+    var onHideAsked: () -> Unit = {}
+    private val bubble = StatusBubble(ctx, onHide = { onHideAsked() }, onClosed = { motion.canWalk = !arena.isOpen && performer.act == ScrollAct.None })
     private val actSheets = HashMap<ScrollAct, SpriteSheet>()
     private val view = PetView(ctx, sheet, motion, stills, moodSheets).also { v ->
         if (slingshot) v.sling = sling
@@ -105,6 +110,12 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         v.onGrab = {
             performer.reset()
             syncAct()
+        }
+        v.onTouched = ::wake
+        v.onLongPress = ::showStatus
+        v.onHoldDragged = { bubble.hide() }
+        v.onReleased = { fingerX, velX ->
+            if (!arena.isOpen && HideRules.droppedOffEdge(fingerX, screenW.toFloat(), velX, density)) v.post { onHideAsked() }
         }
     }
     private val choreographer = Choreographer.getInstance()
@@ -139,20 +150,33 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
             if (!running) return
             if (lastNanos == 0L) lastNanos = frameTimeNanos
             val dt = (frameTimeNanos - lastNanos) / 1_000_000_000f
-            val interval = when {
-                motion.behavior == Behavior.Dragged -> 0f
-                game != null -> 1f / 60f
-                motion.isActive || effects.alive || performer.act != ScrollAct.None -> 1f / 30f
-                else -> 1f / 10f
-            }
+            val interval = frameInterval()
             if (dt >= interval - 0.004f) {
                 lastNanos = frameTimeNanos
                 // The swipe window and act timings follow real time, also at the 10 fps idle rate.
                 performer.step(min(dt, 0.25f))
-                tick(min(dt, 0.05f))
+                // The cap only absorbs stalls: it must stay above the interval, or idle time runs slow.
+                tick(min(dt, max(0.05f, interval + 0.025f)))
             }
-            choreographer.postFrameCallback(this)
+            // Sleep until shortly before the next frame is due instead of waking on every screen refresh.
+            val wait = frameInterval() - (frameTimeNanos - lastNanos) / 1_000_000_000f - FRAME_LEAD
+            choreographer.removeFrameCallback(this)
+            choreographer.postFrameCallbackDelayed(this, max(0f, wait * 1000f).toLong())
         }
+    }
+
+    private fun frameInterval() = when {
+        motion.behavior == Behavior.Dragged -> 0f
+        game != null -> 1f / 60f
+        motion.isActive || effects.alive || performer.act != ScrollAct.None -> 1f / 30f
+        else -> 1f / 10f
+    }
+
+    /** Something just happened: do not sit out the rest of a slow idle wait. */
+    private fun wake() {
+        if (!running) return
+        choreographer.removeFrameCallback(frameCb)
+        choreographer.postFrameCallback(frameCb)
     }
 
     /** One tick as the pull reaches full strength. */
@@ -178,7 +202,32 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         choreographer.postFrameCallback(frameCb)
     }
 
+    /** Takes him off the screen, or puts him back on the floor where he left. */
+    fun setHidden(hidden: Boolean) {
+        if (hidden && added) {
+            pause()
+            runCatching { wm.removeView(view) }
+            added = false
+        } else if (!hidden && !added) {
+            refreshBounds()
+            motion.placeOnFloor(motion.x)
+            lastX = Int.MIN_VALUE
+            applyPosition()
+            wm.addView(view, lp)
+            added = true
+        }
+    }
+
+    private fun showStatus(): Boolean {
+        if (!added || arena.isOpen || padEditor.isOpen) return false
+        val now = status() ?: return false
+        motion.canWalk = false
+        bubble.show(now, lp.y, lp.y + lp.height, screenW, screenH)
+        return true
+    }
+
     fun pause() {
+        bubble.hide()
         padEditor.hide()
         endGame()
         gameLayer.remove()
@@ -203,6 +252,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         // He sits and watches in every mood; the mood art returns when he gets up.
         performer.onScroll(dir, newSwipe)
         syncAct()
+        wake()
     }
 
     fun setBlocks(raw: List<Block>) {
@@ -215,6 +265,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
             return
         }
         motion.setBlocks(next)
+        wake()
         gameLayer.setBlocks(next)
         // The result card must not follow the user into another app.
         if (next.isEmpty() && game == null) gameLayer.hide()
@@ -228,7 +279,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
     }
 
     private fun openPadEditor() {
-        if (!small || blocks.isEmpty() || SystemClock.uptimeMillis() > editBy) return
+        if (!added || !small || blocks.isEmpty() || SystemClock.uptimeMillis() > editBy) return
         editBy = 0L
         endGame()
         padEditor.show(blocks, screenW, screenH)
@@ -243,6 +294,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
     /** Game mode: Zuno Block only, and started from the home screen. */
     private fun startGame() {
         if (!small || blocks.isEmpty() || padEditor.isOpen) return
+        bubble.hide()
         performer.reset()
         syncAct()
         level = ZunoPrefs.arenaLevel(ctx)
@@ -295,6 +347,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         gameLayer.setBlocks(next)
         gameLayer.show(round, screenW, screenH)
         raisePet()
+        wake()
     }
 
     private fun levelWon(score: Int) {
@@ -346,9 +399,10 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         underGoalYesterday = false
         if (!UsagePermission.has(ctx)) return
         thread {
-            val used = runCatching { UsageDays.forDay(ctx, LocalDate.now().toEpochDay() - 1).totalMs }.getOrNull() ?: return@thread
+            val yesterday = LocalDate.now().toEpochDay() - 1
+            val used = runCatching { UsageDays.forDay(ctx, yesterday).totalMs }.getOrNull() ?: return@thread
             // Nothing recorded at all means no data, not a good day.
-            underGoalYesterday = used in 1..ZunoPrefs.goalMin(ctx) * 60_000L
+            underGoalYesterday = used in 1..ZunoPrefs.goalFor(ctx, yesterday) * 60_000L
         }
     }
 
@@ -365,7 +419,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
 
     fun setMood(mood: Mood) {
         view.mood = mood
-        motion.canWalk = !arena.isOpen && performer.act == ScrollAct.None
+        motion.canWalk = !arena.isOpen && !bubble.isOpen && performer.act == ScrollAct.None
         motion.speedScale = when (mood) {
             Mood.LowBattery -> 0.5f
             Mood.Zombie -> 0.4f
@@ -378,6 +432,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
     }
 
     fun onConfigChanged() {
+        bubble.hide()
         padEditor.hide()
         endGame()
         gameLayer.remove()
@@ -421,7 +476,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         val next = if (act == ScrollAct.None) null else actSheets.getOrPut(act) {
             SpriteSheet.load(ctx, cellDp * density, actAsset(act), fullCell = true)
         }
-        motion.canWalk = next == null && !arena.isOpen
+        motion.canWalk = next == null && !arena.isOpen && !bubble.isOpen
         view.actMs = next?.let { min((performer.elapsed * 1000f).toInt(), if (act.onceMs != null) it.totalMs - 1 else Int.MAX_VALUE) } ?: 0
         if (view.actSheet === next) return
         view.actSheet = next
@@ -493,6 +548,8 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         /** An icon within this of a saved spot gets its power, dp. */
         private const val PAD_TOLERANCE = 24f
         private const val EDIT_WAIT_MS = 15_000L
+        /** Seconds before a frame is due to ask for it, so the right screen refresh is not missed. */
+        private const val FRAME_LEAD = 0.012f
         /** Aim dots, 0.05 s apart; longer among icons so the rebounds show. */
         private const val FREE_DOTS = 12
         private const val BLOCK_DOTS = 20

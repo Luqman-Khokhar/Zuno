@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -64,7 +65,7 @@ fun HomeTab(vm: AppViewModel, ui: UiState, s: Signals, onSettings: () -> Unit, o
         .takeIf { preview == null && forecast.cause == MoodCause.Scroll }
     val why = when {
         culprit != null -> stringResource(R.string.why_scroll, culprit.label, culprit.count, stringResource(if (culprit.reels) R.string.scroll_unit_reels else R.string.scroll_unit_swipes), culprit.limit)
-        shown == Mood.LowBattery -> stringResource(R.string.why_low_battery, s.batteryPct)
+        shown == Mood.LowBattery -> if (preview == null) stringResource(R.string.why_low_battery, s.batteryPct) else stringResource(R.string.why_low_battery_preview)
         else -> stringResource(moodWhy(shown))
     }
     val word = stringResource(moodWordRes(shown))
@@ -126,7 +127,7 @@ fun HomeTab(vm: AppViewModel, ui: UiState, s: Signals, onSettings: () -> Unit, o
                     if (ui.streak > 0) {
                         Text(stringResource(R.string.home_streak_title, ui.streak), style = body(15, 700))
                         Text(
-                            if (ui.streak < 7) stringResource(R.string.home_streak_more, 7 - ui.streak) else stringResource(R.string.home_streak_done),
+                            if (ui.streak < 7) pluralStringResource(R.plurals.home_streak_more, 7 - ui.streak, 7 - ui.streak) else stringResource(R.string.home_streak_done),
                             style = body(13, 400, ZunoColors.Muted),
                         )
                     } else {
@@ -231,6 +232,11 @@ private fun ScreenTimeCard(vm: AppViewModel, ui: UiState, s: Signals) {
                 )
             }
             val u = s.usage
+            if (ui.usageGranted && u !is Usage.Available) {
+                // Access is on; the first reading has just not landed yet.
+                Text(stringResource(R.string.home_apps_loading), style = body(14, 400, ZunoColors.Muted))
+                return@Column
+            }
             if (!ui.usageGranted || u !is Usage.Available) {
                 Text(stringResource(R.string.home_no_usage_title), style = display(22))
                 Text(stringResource(R.string.home_no_usage_body, ui.name), style = body(14, 400, ZunoColors.Muted))

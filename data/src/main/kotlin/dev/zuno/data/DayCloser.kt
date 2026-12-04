@@ -23,10 +23,11 @@ object DayCloser {
         val today = LocalDate.now().toEpochDay()
         val firstDay = java.time.Instant.ofEpochMilli(first).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay()
         val from = maxOf((dao.lastClosed() ?: (firstDay - 1)) + 1, firstDay, today - MAX_BACKFILL_DAYS)
-        val goal = ZunoPrefs.goalMin(ctx)
         for (d in from until today) {
             val u = runCatching { UsageDays.forDay(ctx, d) }.getOrNull() ?: continue
-            dao.upsert(DayEntity(d, u.totalMs, goal, earlyNight = !u.nightUsed))
+            // Nothing recorded at all means no data, not a day under goal.
+            if (u.totalMs == 0L) continue
+            dao.upsert(DayEntity(d, u.totalMs, ZunoPrefs.goalFor(ctx, d), earlyNight = !u.nightUsed))
         }
     }
 

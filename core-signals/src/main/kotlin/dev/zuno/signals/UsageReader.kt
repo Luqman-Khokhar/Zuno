@@ -4,7 +4,11 @@ import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.os.SystemClock
+import dev.zuno.brain.AppEvent
 import dev.zuno.brain.Session
+import dev.zuno.brain.SessionBuilder
 import java.util.Calendar
 
 /** Reads foreground durations only. Never content. */
@@ -28,38 +32,32 @@ internal class UsageReader(private val ctx: Context) {
 
     /** Sessions inside [start, now]; sessions still open at [now] end there. */
     fun sessionsBetween(start: Long, now: Long, perApp: MutableMap<String, Long>? = null): List<Session> {
-        val events = usm.queryEvents(start, now)
+        val events = usm.queryEvents(start - LOOKBACK_MS, now)
         val e = UsageEvents.Event()
-        val open = HashMap<String, Long>()
         val out = ArrayList<Session>()
+        val builder = SessionBuilder(start, now, ignored) { pkg, s ->
+            out.add(s)
+            perApp?.merge(pkg, s.end - s.start, Long::plus)
+        }
+        // Below API 29 a reboot leaves no event, so mark the latest one ourselves.
+        var boot = if (Build.VERSION.SDK_INT < 29) System.currentTimeMillis() - SystemClock.elapsedRealtime() else null
+        fun markBoot(until: Long) {
+            val at = boot?.takeIf { it <= until } ?: return
+            builder.add(AppEvent("", SessionBuilder.STARTUP, at))
+            boot = null
+        }
         while (events.hasNextEvent()) {
             events.getNextEvent(e)
-            when (e.eventType) {
-                RESUMED -> if (e.packageName !in ignored) open[e.packageName] = e.timeStamp
-                PAUSED -> open.remove(e.packageName)?.let {
-                    out.add(Session(it, e.timeStamp))
-                    perApp?.merge(e.packageName, e.timeStamp - it, Long::plus)
-                }
-                SCREEN_OFF -> {
-                    open.forEach { (pkg, start) ->
-                        out.add(Session(start, e.timeStamp))
-                        perApp?.merge(pkg, e.timeStamp - start, Long::plus)
-                    }
-                    open.clear()
-                }
-            }
+            markBoot(e.timeStamp)
+            builder.add(AppEvent(e.packageName.orEmpty(), e.eventType, e.timeStamp))
         }
-        open.forEach { (pkg, start) ->
-            out.add(Session(start, now))
-            perApp?.merge(pkg, now - start, Long::plus)
-        }
+        markBoot(now)
+        builder.finish()
         return out
     }
 
-    companion object {
-        // ACTIVITY_RESUMED/PAUSED are API 29 (same ints as MOVE_TO_FOREGROUND/BACKGROUND), SCREEN_NON_INTERACTIVE API 28.
-        private const val RESUMED = 1
-        private const val PAUSED = 2
-        private const val SCREEN_OFF = 16
+    private companion object {
+        /** How far before the window to look for an app that was already in front when it began. */
+        const val LOOKBACK_MS = 12 * 3_600_000L
     }
 }

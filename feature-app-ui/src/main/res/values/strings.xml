@@ -9,7 +9,10 @@
     <string name="welcome_h1">A tiny buddy who lives on your phone</string>
     <string name="welcome_sub">He walks over your apps and feels how you use your phone.</string>
     <string name="welcome_cta">Meet your buddy</string>
-    <string name="welcome_taps">Tap him · %1$d taps</string>
+    <plurals name="welcome_taps">
+        <item quantity="one">Tap him · %1$d tap</item>
+        <item quantity="other">Tap him · %1$d taps</item>
+    </plurals>
     <string name="welcome_line_1">Hi! I want to live on your phone.</string>
     <string name="welcome_line_2">Hehe, that tickles!</string>
     <string name="welcome_line_3">Again! Again!</string>
@@ -91,7 +94,10 @@
     <string name="home_apps_retry">Retry</string>
     <string name="home_apps_partial">Top 3 apps only</string>
     <string name="home_streak_title">%1$d-day streak</string>
-    <string name="home_streak_more">%1$d more days under goal to evolve</string>
+    <plurals name="home_streak_more">
+        <item quantity="one">%1$d more day under goal to unlock new items</item>
+        <item quantity="other">%1$d more days under goal to unlock new items</item>
+    </plurals>
     <string name="home_streak_done">Strong streak. Keep going!</string>
     <string name="home_streak_empty_title">No streak yet</string>
     <string name="home_streak_empty_body">Stay under goal and your streak starts here.</string>
@@ -104,6 +110,7 @@
 
     <!-- Mood reasons -->
     <string name="why_normal">You took good breaks today. Antennae are glowing yellow.</string>
+    <string name="why_low_battery_preview">When the battery runs low, his antennae turn red.</string>
     <string name="why_low_battery">Battery is at %1$d%%. His antennae turned red. Plug in soon!</string>
     <string name="why_sleepy">It’s past midnight. He put on his nightcap.</string>
     <string name="why_exhausted">An hour or more without a break. He is out of breath.</string>
@@ -156,9 +163,9 @@
     <string name="item_crown">Crown</string>
     <string name="item_crown_req">30-day streak</string>
     <string name="item_eid">Eid outfit</string>
-    <string name="item_eid_req">Festival special</string>
+    <string name="item_eid_req">Coming later</string>
     <string name="item_cape">Cape</string>
-    <string name="item_cape_req">Evolve once</string>
+    <string name="item_cape_req">7-day streak</string>
 
     <!-- Share -->
     <string name="share_h1">Your week</string>
@@ -190,6 +197,11 @@
     <string name="settings_name">His name</string>
     <string name="settings_goal">Daily goal</string>
     <string name="settings_pet">Show him on screen</string>
+    <string name="settings_low_battery">Low battery warning</string>
+    <string name="settings_low_battery_sub">He looks drained at this level or below, unless charging.</string>
+    <string name="low_battery_minus">Warn later</string>
+    <string name="low_battery_plus">Warn earlier</string>
+    <string name="percent_value">%1$d%%</string>
     <string name="settings_usage">Usage access</string>
     <string name="settings_usage_on">Connected</string>
     <string name="settings_usage_off">Not connected</string>
@@ -278,7 +290,10 @@
     <string name="shop_in_use">In use</string>
     <string name="shop_owned">Yours</string>
     <string name="shop_price">★ %1$d</string>
-    <string name="shop_need">%1$d more stars needed</string>
+    <plurals name="shop_need">
+        <item quantity="one">%1$d more star needed</item>
+        <item quantity="other">%1$d more stars needed</item>
+    </plurals>
     <string name="shop_action">%1$s %2$s</string>
     <string name="shop_confirm">Spend ★ %1$d? You will have ★ %2$d left.</string>
     <string name="shop_buy_yes">Buy it</string>

@@ -12,7 +12,10 @@ import dev.zuno.brain.Habits
 import dev.zuno.brain.WeekSummary
 import dev.zuno.data.CloseDaysWorker
 import dev.zuno.data.DayCloser
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import dev.zuno.brain.Mood
 import dev.zuno.brain.MoodResolver
 import dev.zuno.brain.PetStats
@@ -51,7 +54,10 @@ data class UiState(
     val onboarded: Boolean,
     val overlayGranted: Boolean,
     val usageGranted: Boolean,
+    /** The accessibility switch is on and the user agreed to counting in the app. */
     val scrollOn: Boolean = false,
+    val accessibilityOn: Boolean = false,
+    val lowBatteryPct: Int = 5,
     val blockMode: Boolean = false,
     val slingshot: Boolean = false,
     val starBest: Int = 0,
@@ -71,7 +77,7 @@ data class UiState(
     /** Null until at least one closed day exists. */
     val week: WeekSummary? = null,
 ) {
-    val config get() = BrainConfig(goalMin = goalMin)
+    val config get() = BrainConfig(goalMin = goalMin, lowBatteryPct = lowBatteryPct)
 }
 
 class AppViewModel(private val app: Application) : AndroidViewModel(app) {
@@ -95,7 +101,9 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
         onboarded = ZunoPrefs.onboarded(app),
         overlayGranted = Settings.canDrawOverlays(app),
         usageGranted = UsagePermission.has(app),
-        scrollOn = ScrollTracking.isEnabled(app),
+        scrollOn = ScrollTracking.isEnabled(app) && ZunoPrefs.scrollConsent(app),
+        accessibilityOn = ScrollTracking.isEnabled(app),
+        lowBatteryPct = ZunoPrefs.lowBatteryPct(app),
         blockMode = ZunoPrefs.blockMode(app),
         slingshot = ZunoPrefs.slingshot(app),
         starBest = ZunoPrefs.starWallet(app).best,
@@ -113,7 +121,10 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private fun daysTogether(): Int {
         val first = ZunoPrefs.firstRunMs(app)
-        return if (first == 0L) 1 else ((System.currentTimeMillis() - first) / 86_400_000L).toInt() + 1
+        if (first == 0L) return 1
+        // Calendar days: installed late last night, today is day 2.
+        val start = Instant.ofEpochMilli(first).atZone(ZoneId.systemDefault()).toLocalDate()
+        return ChronoUnit.DAYS.between(start, LocalDate.now()).toInt().coerceAtLeast(0) + 1
     }
 
     fun mood(s: Signals, u: UiState): Mood = MoodResolver.resolve(s, u.config)
@@ -129,13 +140,22 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
         scrollPoll = viewModelScope.launch {
             while (true) {
                 _scrollToday.value = withContext(Dispatchers.IO) { scrollStore.today() }
-                _ui.update { it.copy(scrollOn = ScrollTracking.isEnabled(app)) }
+                val on = ScrollTracking.isEnabled(app)
+                _ui.update { it.copy(scrollOn = on && ZunoPrefs.scrollConsent(app), accessibilityOn = on) }
                 loadScrollRows()
                 kotlinx.coroutines.delay(5_000)
             }
         }
         CloseDaysWorker.schedule(app)
         refresh()
+        if (!OverlayService.running && ZunoPrefs.petWanted(app) && Settings.canDrawOverlays(app)) {
+            // restore, not start: opening the app must not cut a "hide him for 1 hour" short.
+            OverlayService.restore(app)
+            viewModelScope.launch {
+                kotlinx.coroutines.delay(300)
+                _ui.update { it.copy(petOut = OverlayService.running) }
+            }
+        }
     }
 
     fun onStop() {
@@ -236,6 +256,11 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
     fun setGoal(min: Int) {
         ZunoPrefs.setGoalMin(app, min)
         _ui.update { it.copy(goalMin = min) }
+    }
+
+    fun setLowBattery(pct: Int) {
+        ZunoPrefs.setLowBatteryPct(app, pct)
+        _ui.update { it.copy(lowBatteryPct = ZunoPrefs.lowBatteryPct(app)) }
     }
 
     fun setClosetPick(id: String) {
