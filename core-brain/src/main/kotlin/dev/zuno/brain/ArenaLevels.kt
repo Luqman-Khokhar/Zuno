@@ -8,7 +8,14 @@ import kotlin.random.Random
  */
 object ArenaLevels {
     const val ICON = 56f
-    /** Levels in a row before he suggests a break. */
+    private const val FIRST_TARGET = 30
+    private const val TARGET_STEP = 10
+    private const val TOP_TARGET = 200
+
+    /** Score needed to pass [level] within one round: a little more each time, up to a ceiling. */
+    fun target(level: Int) = (FIRST_TARGET + TARGET_STEP * (maxOf(level, 1) - 1).coerceAtMost(TOP_TARGET)).coerceAtMost(TOP_TARGET)
+
+    /** Every this many levels he suggests a break. */
     const val BREAK_AT = 10
     private const val CELL = 96f
     private const val GAP = 20f

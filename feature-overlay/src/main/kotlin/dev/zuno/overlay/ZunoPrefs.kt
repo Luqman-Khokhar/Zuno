@@ -23,6 +23,7 @@ object ZunoPrefs {
     private const val SLINGSHOT = "slingshot"
     private const val PADS = "pads"
     private const val FX_OWNED = "fx_owned"
+    private const val ARENA_LEVEL = "arena_level"
     private const val FX_ON = "fx_on_"
     private const val STARS = "stars"
     private const val STAR_BEST = "star_best"
@@ -108,6 +109,13 @@ object ZunoPrefs {
         p(ctx).edit().putStringSet(FX_OWNED, owned.map { it.name }.toSet()).apply()
         equip(ctx, item.slot, item)
         return true
+    }
+
+    /** The game mode level to play next; passed levels are kept across days. */
+    fun arenaLevel(ctx: Context) = p(ctx).getInt(ARENA_LEVEL, 1).coerceAtLeast(1)
+
+    fun setArenaLevel(ctx: Context, level: Int) {
+        p(ctx).edit().putInt(ARENA_LEVEL, level).apply()
     }
 
     fun starWallet(ctx: Context): StarWallet = p(ctx).let {
