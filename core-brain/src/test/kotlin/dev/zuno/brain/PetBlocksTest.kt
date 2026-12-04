@@ -54,6 +54,20 @@ class PetBlocksTest {
         assertTrue(m.x <= 90f, "x=${m.x}")
     }
 
+    @Test fun leavingTheIconHeStandsOnIsNoHit() {
+        val m = motion()
+        var hits = 0
+        m.onBlockHit = { hits++ }
+        m.throwFrom(170f, 100f)
+        m.run(1.5f)
+        assertTrue(hits > 0)
+        hits = 0
+        m.grab()
+        m.release(300f, 100f)
+        m.run(0.05f)
+        assertEquals(0, hits)
+    }
+
     @Test fun walksOffTheEdgeAndFalls() {
         val m = motion()
         m.throwFrom(170f, 100f)
