@@ -33,13 +33,13 @@ fun PlayModeCard(ui: UiState, onMode: (Boolean) -> Unit, onAccessibility: () -> 
         if (ui.blockMode && (ui.starBest > 0 || ui.arenaLevel > 1)) {
             Text(stringResource(R.string.mode_stars, ui.starBest, ui.starBank, ui.arenaLevel), style = body(13, 700, ZunoColors.Accent))
         }
-        if (ui.blockMode && ui.scrollOn && ui.overlayGranted) {
+        if (ui.blockMode && ui.accessibilityOn && ui.overlayGranted) {
             TextButton(onClick = onPads, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.mode_pads), style = body(14, 700, ZunoColors.Primary))
             }
             Text(stringResource(R.string.mode_pads_sub), style = body(13, 400, ZunoColors.Muted))
         }
-        if (ui.blockMode && !ui.scrollOn) {
+        if (ui.blockMode && !ui.accessibilityOn) {
             TextButton(onClick = onAccessibility, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.mode_needs_access), style = body(14, 700, ZunoColors.Primary))
             }
@@ -52,7 +52,7 @@ fun PlayModeCard(ui: UiState, onMode: (Boolean) -> Unit, onAccessibility: () -> 
             title = { Text(stringResource(R.string.mode_block), style = display(22)) },
             text = { Text(stringResource(R.string.mode_block_disclosure), style = body(14, 400, ZunoColors.Muted)) },
             confirmButton = {
-                TextButton(onClick = { asking = false; onMode(true); if (!ui.scrollOn) onAccessibility() }, modifier = Modifier.heightIn(min = 48.dp)) {
+                TextButton(onClick = { asking = false; onMode(true); if (!ui.accessibilityOn) onAccessibility() }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.mode_agree), style = body(16, 700, ZunoColors.Primary))
                 }
             },

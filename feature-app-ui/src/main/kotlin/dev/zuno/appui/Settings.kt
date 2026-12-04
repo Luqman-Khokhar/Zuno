@@ -84,6 +84,18 @@ fun SettingsScreen(vm: AppViewModel, ui: UiState, onBack: () -> Unit, onOem: () 
             }
         } }
 
+        Card { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.settings_low_battery), style = body(15, 700))
+            Text(stringResource(R.string.settings_low_battery_sub), style = body(13, 400, ZunoColors.Muted))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                val lower = stringResource(R.string.low_battery_minus)
+                val higher = stringResource(R.string.low_battery_plus)
+                OutlineButton("−", { vm.setLowBattery(ui.lowBatteryPct - 5) }, Modifier.semantics { contentDescription = lower }.size(56.dp), enabled = ui.lowBatteryPct > 5)
+                Text(stringResource(R.string.percent_value, ui.lowBatteryPct), style = display(24))
+                OutlineButton("+", { vm.setLowBattery(ui.lowBatteryPct + 5) }, Modifier.semantics { contentDescription = higher }.size(56.dp), enabled = ui.lowBatteryPct < 50)
+            }
+        } }
+
         PlayModeCard(ui, vm::setBlockMode, onScroll, vm::editPads)
         ThrowStyleCard(ui.slingshot, vm::setSlingshot)
 

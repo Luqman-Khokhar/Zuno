@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -78,7 +79,7 @@ private fun ShopRow(f: Fx, owned: Boolean, inUse: Boolean, bank: Int, onBuy: () 
             val note = when {
                 inUse -> stringResource(R.string.shop_in_use)
                 owned -> stringResource(R.string.shop_owned)
-                bank < f.price -> stringResource(R.string.shop_need, f.price - bank)
+                bank < f.price -> pluralStringResource(R.plurals.shop_need, f.price - bank, f.price - bank)
                 else -> stringResource(R.string.shop_price, f.price)
             }
             Text(note, style = body(13, 400, ZunoColors.Muted))

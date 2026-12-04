@@ -19,7 +19,6 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
-import dev.zuno.brain.BrainConfig
 import dev.zuno.brain.HideRules
 import dev.zuno.brain.Mood
 import dev.zuno.brain.PetStats
@@ -46,6 +45,7 @@ class OverlayService : Service() {
     private var mood = Mood.Normal
     private var awake = false
     private var unwatchMode: (() -> Unit)? = null
+    private var unwatchPet: (() -> Unit)? = null
     private var signals = Signals()
     private var autoHidden = false
     private var frontPoll: Job? = null
@@ -80,12 +80,10 @@ class OverlayService : Service() {
         scope.launch {
             bus.signals.collect {
                 signals = it
-                val mood = MoodResolver.resolve(it, BrainConfig(goalMin = ZunoPrefs.goalMin(this@OverlayService)))
-                this@OverlayService.mood = mood
-                overlay?.setMood(mood)
-                updateNotification(it, mood)
+                applyMood()
             }
         }
+        unwatchPet = ZunoPrefs.watchPet(this) { applyMood() }
         scope.launch { ScrollBus.swipes.collect { overlay?.onSwipe(it.dir, it.newSwipe) } }
         scope.launch { BlockBus.blocks.collect { overlay?.setBlocks(if (ZunoPrefs.blockMode(this@OverlayService)) it else emptyList()) } }
         if (getSystemService(PowerManager::class.java).isInteractive) resumeAll()
@@ -122,6 +120,7 @@ class OverlayService : Service() {
         runCatching { unregisterReceiver(screenReceiver) }
         scope.cancel()
         unwatchMode?.invoke()
+        unwatchPet?.invoke()
         BlockBus.wanted = false
         handler.removeCallbacks(napOver)
         if (overlay != null) edgeTab.hide()
@@ -137,8 +136,15 @@ class OverlayService : Service() {
         it.show()
     }
 
+    /** Mood and notification from the latest signals and settings. */
+    private fun applyMood() {
+        mood = MoodResolver.resolve(signals, ZunoPrefs.brainConfig(this))
+        overlay?.setMood(mood)
+        updateNotification(signals, mood)
+    }
+
     private fun petStatus(): PetStatus {
-        val config = BrainConfig(goalMin = ZunoPrefs.goalMin(this))
+        val config = ZunoPrefs.brainConfig(this)
         val today = (signals.usage as? Usage.Available)?.let { (it.todayMs / 60_000L).toInt() }
         return PetStatus(ZunoPrefs.name(this), mood, PetStats.derive(signals, mood, config), today)
     }
@@ -171,6 +177,11 @@ class OverlayService : Service() {
         frontPoll?.cancel()
         frontPoll = scope.launch {
             while (true) {
+                // Without the permission our windows are gone and adding more would crash.
+                if (!Settings.canDrawOverlays(this@OverlayService)) {
+                    stopSelf()
+                    break
+                }
                 val game = withContext(Dispatchers.IO) { runCatching { frontApp.isGame() }.getOrDefault(false) }
                 val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
                 val hide = HideRules.autoHide(landscape, resources.configuration.smallestScreenWidthDp, game)

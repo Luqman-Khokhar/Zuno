@@ -2,7 +2,11 @@ package dev.zuno.overlay
 
 import android.content.Context
 import android.content.SharedPreferences
+import dev.zuno.signals.ScrollConsentStore
+import java.time.LocalDate
+import dev.zuno.brain.BrainConfig
 import dev.zuno.brain.Fx
+import dev.zuno.brain.GoalHistory
 import dev.zuno.brain.FxSlot
 import dev.zuno.brain.StarShop
 import dev.zuno.brain.PadSpot
@@ -18,7 +22,6 @@ object ZunoPrefs {
     private const val FIRST_RUN = "first_run_ms"
     private const val CLOSET = "closet_pick"
     private const val OEM_SEEN = "oem_guide_seen"
-    private const val SCROLL_CONSENT = "scroll_consent"
     private const val BLOCK_MODE = "block_mode"
     private const val SLINGSHOT = "slingshot"
     private const val PADS = "pads"
@@ -30,6 +33,9 @@ object ZunoPrefs {
     private const val STAR_DAY = "star_day"
     private const val STAR_PAID = "star_paid_today"
     private const val PET_OUT = "pet_out"
+    private const val GOAL_BEFORE = "goal_before"
+    private const val GOAL_CHANGED = "goal_changed_day"
+    private const val LOW_BATTERY = "low_battery_pct"
     private const val HIDDEN_UNTIL = "hidden_until"
     const val DEFAULT_NAME = "Buddy"
 
@@ -38,7 +44,31 @@ object ZunoPrefs {
     fun goalMin(ctx: Context): Int = p(ctx).getInt(GOAL_MIN, 180)
 
     fun setGoalMin(ctx: Context, minutes: Int) {
-        p(ctx).edit().putInt(GOAL_MIN, minutes).apply()
+        val today = LocalDate.now().toEpochDay()
+        val e = p(ctx).edit()
+        // Only the first change of a day moves the old goal along; later ones that day just replace the new one.
+        if (p(ctx).getLong(GOAL_CHANGED, 0L) != today) e.putInt(GOAL_BEFORE, goalMin(ctx)).putLong(GOAL_CHANGED, today)
+        e.putInt(GOAL_MIN, minutes).apply()
+    }
+
+    /** The goal that [epochDay] was lived under. */
+    fun goalFor(ctx: Context, epochDay: Long): Int =
+        GoalHistory.goalFor(epochDay, goalMin(ctx), p(ctx).getInt(GOAL_BEFORE, goalMin(ctx)), p(ctx).getLong(GOAL_CHANGED, 0L))
+
+    fun lowBatteryPct(ctx: Context): Int = p(ctx).getInt(LOW_BATTERY, BrainConfig().lowBatteryPct)
+
+    fun setLowBatteryPct(ctx: Context, pct: Int) {
+        p(ctx).edit().putInt(LOW_BATTERY, pct.coerceIn(5, 50)).apply()
+    }
+
+    /** The mood rules with the user's own settings. */
+    fun brainConfig(ctx: Context) = BrainConfig(goalMin = goalMin(ctx), lowBatteryPct = lowBatteryPct(ctx))
+
+    /** Calls [action] when a setting the pet shows changes, until the returned function is run. */
+    fun watchPet(ctx: Context, action: () -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == NAME || key == GOAL_MIN || key == LOW_BATTERY) action() }
+        p(ctx).registerOnSharedPreferenceChangeListener(listener)
+        return { p(ctx).unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
     fun name(ctx: Context): String = p(ctx).getString(NAME, null)?.takeIf { it.isNotBlank() } ?: DEFAULT_NAME
@@ -63,11 +93,9 @@ object ZunoPrefs {
     }
 
     /** User read the scroll-tracking explanation and chose to turn it on. Android still needs the switch in accessibility settings. */
-    fun scrollConsent(ctx: Context): Boolean = p(ctx).getBoolean(SCROLL_CONSENT, false)
+    fun scrollConsent(ctx: Context): Boolean = ScrollConsentStore.given(ctx)
 
-    fun setScrollConsent(ctx: Context) {
-        p(ctx).edit().putBoolean(SCROLL_CONSENT, true).apply()
-    }
+    fun setScrollConsent(ctx: Context) = ScrollConsentStore.give(ctx)
 
     /** false = Zuno Free (full size, flies anywhere), true = Zuno Block (small, home screen icons are solid). */
     fun blockMode(ctx: Context): Boolean = p(ctx).getBoolean(BLOCK_MODE, false)

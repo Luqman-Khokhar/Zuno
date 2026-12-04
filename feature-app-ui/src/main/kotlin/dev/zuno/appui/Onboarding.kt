@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -112,7 +113,7 @@ private fun ColumnScope.Welcome(onNext: () -> Unit) {
             PetImage(R.drawable.zuno_normal, 240, stringResource(R.string.alt_buddy), bob = hop.value == 0f)
         }
         Box(Modifier.size(width = 150.dp, height = 14.dp).clip(CircleShape).background(ZunoColors.Track))
-        Text(stringResource(R.string.welcome_taps, taps), style = body(13, 400, ZunoColors.Muted2), modifier = Modifier.padding(top = 6.dp))
+        Text(pluralStringResource(R.plurals.welcome_taps, taps, taps), style = body(13, 400, ZunoColors.Muted2), modifier = Modifier.padding(top = 6.dp))
     }
     Text(stringResource(R.string.welcome_h1), style = display(34), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     Text(stringResource(R.string.welcome_sub), style = body(16, 400, ZunoColors.Muted), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())

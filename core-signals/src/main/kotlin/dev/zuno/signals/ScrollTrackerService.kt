@@ -30,7 +30,7 @@ class ScrollTrackerService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(e: AccessibilityEvent) {
-        if (e.eventType != AccessibilityEvent.TYPE_VIEW_SCROLLED) return
+        if (e.eventType != AccessibilityEvent.TYPE_VIEW_SCROLLED || !ScrollConsentStore.given(this)) return
         val pkg = e.packageName?.toString() ?: return
         val src = e.source
         val viewId = src?.viewIdResourceName

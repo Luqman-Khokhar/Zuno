@@ -16,6 +16,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -32,6 +34,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
@@ -41,7 +46,10 @@ import java.time.temporal.ChronoUnit
  */
 @Composable
 fun ShareTab(ui: UiState) {
-    val real = ui.week
+    // A real card needs a first full week behind it, and most of that week recorded.
+    val real = ui.week?.takeIf { ui.daysTogether > 7 && it.days >= 4 }
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
     var sampleGood by rememberSaveable { mutableStateOf(true) }
     val good = real?.good ?: sampleGood
     val ctx = LocalContext.current
@@ -101,12 +109,23 @@ fun ShareTab(ui: UiState) {
         if (real == null) Text(stringResource(R.string.share_sample), style = body(13, 400, ZunoColors.Muted), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             val chooser = stringResource(R.string.share_chooser)
-            PrimaryButton(stringResource(R.string.share_btn_share), { ShareCard.share(ctx, card(), chooser) }, Modifier.weight(1f), enabled = real != null)
-            OutlineButton(stringResource(R.string.share_btn_save), {
-                val ok = ShareCard.save(ctx, card())
-                if (!ok && android.os.Build.VERSION.SDK_INT < 29) ShareCard.share(ctx, card(), chooser)
-                else Toast.makeText(ctx, if (ok) R.string.share_saved else R.string.share_save_failed, Toast.LENGTH_SHORT).show()
-            }, enabled = real != null)
+            // Drawing and packing a 1080x1920 picture is too slow for the screen thread.
+            fun export(save: Boolean) {
+                busy = true
+                scope.launch {
+                    if (save && android.os.Build.VERSION.SDK_INT >= 29) {
+                        val ok = withContext(Dispatchers.IO) { ShareCard.save(ctx, card()) }
+                        Toast.makeText(ctx, if (ok) R.string.share_saved else R.string.share_save_failed, Toast.LENGTH_SHORT).show()
+                    } else {
+                        val uri = withContext(Dispatchers.IO) { runCatching { ShareCard.file(ctx, card()) }.getOrNull() }
+                        if (uri == null) Toast.makeText(ctx, R.string.share_save_failed, Toast.LENGTH_SHORT).show()
+                        else ShareCard.share(ctx, uri, chooser)
+                    }
+                    busy = false
+                }
+            }
+            PrimaryButton(stringResource(R.string.share_btn_share), { export(save = false) }, Modifier.weight(1f), enabled = real != null && !busy)
+            OutlineButton(stringResource(R.string.share_btn_save), { export(save = true) }, enabled = real != null && !busy)
         }
     }
 }

@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.text.Layout
@@ -89,16 +90,23 @@ object ShareCard {
             put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/ZUNO")
         }
         val uri = ctx.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return false
-        return runCatching {
+        val ok = runCatching {
             ctx.contentResolver.openOutputStream(uri)!!.use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }.getOrDefault(false)
+        // A failed write must not leave an empty picture in the gallery.
+        if (!ok) ctx.contentResolver.delete(uri, null, null)
+        return ok
     }
 
-    fun share(ctx: Context, bmp: Bitmap, chooserTitle: String) {
+    /** Writes the card where the share sheet can read it. */
+    fun file(ctx: Context, bmp: Bitmap): Uri {
         val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
         val f = File(dir, "zuno_week.png")
         f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f)
+        return FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f)
+    }
+
+    fun share(ctx: Context, uri: Uri, chooserTitle: String) {
         val send = Intent(Intent.ACTION_SEND).setType("image/png")
             .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         ctx.startActivity(Intent.createChooser(send, chooserTitle).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
