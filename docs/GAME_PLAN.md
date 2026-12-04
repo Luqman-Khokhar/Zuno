@@ -2,6 +2,9 @@
 
 Written 2026-12-03. Status: owner accepted slingshot with a Settings choice between slingshot and flick (both modes); steps A, B and C built and tried on the Infinix (not committed); D built and tried on the Infinix (editor, saving, pads in a round, second page, closing over another app). E built and tried (buy, equip, sparkle trail, dust puff): star shop at the bottom of the Closet; star colours not done. Pads show during rounds and in the editor only. Only rounds that run to time-up pay or set a best; rounds scoring 0 use no paid slot. Rounds start and end by double-tap; the notification button is not built. Estimates are rough.
 
+## Game mode (replaces rounds on the real home screen, 2026-12-04)
+Double-tap in Zuno Block opens our own full screen with copies of app icons, shuffled into endless 30 s levels with powers given automatically. The real home screen cannot be rearranged by an app and is left alone. The sections below describe the earlier design; scoring, pay limit and shop still apply.
+
 ## Goal
 Make throwing Zuno at your own home screen a short game worth repeating, without turning a screen-time pet into one more time sink.
 
