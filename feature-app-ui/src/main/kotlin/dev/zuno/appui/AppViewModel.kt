@@ -148,7 +148,14 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
         }
         CloseDaysWorker.schedule(app)
         refresh()
-        if (!OverlayService.running && ZunoPrefs.petWanted(app) && Settings.canDrawOverlays(app)) setPetOut(true)
+        if (!OverlayService.running && ZunoPrefs.petWanted(app) && Settings.canDrawOverlays(app)) {
+            // restore, not start: opening the app must not cut a "hide him for 1 hour" short.
+            OverlayService.restore(app)
+            viewModelScope.launch {
+                kotlinx.coroutines.delay(300)
+                _ui.update { it.copy(petOut = OverlayService.running) }
+            }
+        }
     }
 
     fun onStop() {

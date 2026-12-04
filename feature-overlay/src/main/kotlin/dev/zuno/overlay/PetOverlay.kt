@@ -113,6 +113,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         }
         v.onTouched = ::wake
         v.onLongPress = ::showStatus
+        v.onHoldDragged = { bubble.hide() }
         v.onReleased = { fingerX, velX ->
             if (!arena.isOpen && HideRules.droppedOffEdge(fingerX, screenW.toFloat(), velX, density)) v.post { onHideAsked() }
         }
@@ -217,11 +218,12 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         }
     }
 
-    private fun showStatus() {
-        if (!added || arena.isOpen || padEditor.isOpen) return
-        val now = status() ?: return
+    private fun showStatus(): Boolean {
+        if (!added || arena.isOpen || padEditor.isOpen) return false
+        val now = status() ?: return false
         motion.canWalk = false
         bubble.show(now, lp.y, lp.y + lp.height, screenW, screenH)
+        return true
     }
 
     fun pause() {
@@ -397,9 +399,10 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         underGoalYesterday = false
         if (!UsagePermission.has(ctx)) return
         thread {
-            val used = runCatching { UsageDays.forDay(ctx, LocalDate.now().toEpochDay() - 1).totalMs }.getOrNull() ?: return@thread
+            val yesterday = LocalDate.now().toEpochDay() - 1
+            val used = runCatching { UsageDays.forDay(ctx, yesterday).totalMs }.getOrNull() ?: return@thread
             // Nothing recorded at all means no data, not a good day.
-            underGoalYesterday = used in 1..ZunoPrefs.goalMin(ctx) * 60_000L
+            underGoalYesterday = used in 1..ZunoPrefs.goalFor(ctx, yesterday) * 60_000L
         }
     }
 

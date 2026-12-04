@@ -114,7 +114,7 @@ fun ShareTab(ui: UiState) {
                 busy = true
                 scope.launch {
                     if (save && android.os.Build.VERSION.SDK_INT >= 29) {
-                        val ok = withContext(Dispatchers.IO) { ShareCard.save(ctx, card()) }
+                        val ok = withContext(Dispatchers.IO) { runCatching { ShareCard.save(ctx, card()) }.getOrDefault(false) }
                         Toast.makeText(ctx, if (ok) R.string.share_saved else R.string.share_save_failed, Toast.LENGTH_SHORT).show()
                     } else {
                         val uri = withContext(Dispatchers.IO) { runCatching { ShareCard.file(ctx, card()) }.getOrNull() }

@@ -41,7 +41,7 @@ Before calling a milestone done: checker agent.
 Owner: fix all remaining audit findings on fix/audit-bugs, commit per batch, one push at the end. Batches: 2 pet restart, 3 overlay controls, 4 app bugs (9, 13-20), 5 copy/release/CI. Art and owner decisions (outfits, new moods, package id, keystore, contact email) stay open.
 Decisions: auto-hide = phone in landscape, or foreground app is a game (needs usage access); hide for 1 hour leaves an edge tab; low-battery default stays 5%.
 Done: tests + lintDebug + assembleDebug pass per batch, checker agent at end, phone check.
-State: batches 2-5 built and phone checked (2026-12-04), R8 release smoke tested. Checker, then owner YES for the push. Share export not checkable until a full week of data. Reboot not tested.
+State: batches 2-5 built and phone checked (2026-12-04), R8 release smoke tested. Checker run, its 4 findings fixed (hold-then-drag, star bonus goal, nap cut by app open, share save crash). Waiting owner YES for the push. Share export not checkable until a full week of data. Reboot not tested.
 
 ## Done: audit fixes, batch 1 (2026-12-04, branch fix/audit-bugs)
 Goal: fix docs/AUDIT.md findings 1, 4-8. Next batches: 2 (pet restart), then 3 (overlay controls).

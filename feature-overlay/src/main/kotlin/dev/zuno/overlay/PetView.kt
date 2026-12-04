@@ -32,14 +32,16 @@ class PetView(
     var onGrab: () -> Unit = {}
     /** After any touch, once it has been applied. */
     var onTouched: () -> Unit = {}
-    var onLongPress: () -> Unit = {}
+    /** True when the long press did something; false leaves the touch an ordinary one. */
+    var onLongPress: () -> Boolean = { false }
+    /** The finger moved off after a long press: it is a drag after all. */
+    var onHoldDragged: () -> Unit = {}
     /** A flick-style drag ended: finger x and sideways speed. */
     var onReleased: (Float, Float) -> Unit = { _, _ -> }
     private var held = false
     private val longPress = Runnable {
-        held = true
-        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-        onLongPress()
+        held = onLongPress()
+        if (held) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
     }
     var onDoubleTap: () -> Unit = {}
     /** Asked as a drag starts; false leaves him alone for this touch. */
@@ -121,7 +123,11 @@ class PetView(
                 postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
             }
             MotionEvent.ACTION_MOVE -> {
-                if (held) return true
+                if (held) {
+                    if (hypot(e.rawX - downX, e.rawY - downY) <= slop) return true
+                    held = false
+                    onHoldDragged()
+                }
                 if (hypot(e.rawX - downX, e.rawY - downY) > slop) removeCallbacks(longPress)
                 if (!dragging && !refused && hypot(e.rawX - downX, e.rawY - downY) > slop) refused = !mayGrab()
                 if (!dragging && !refused && hypot(e.rawX - downX, e.rawY - downY) > slop) {
