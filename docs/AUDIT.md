@@ -9,7 +9,8 @@ Read all main Kotlin, manifests, Gradle and resources. Ran `./gradlew test lintD
 Merged manifest has no INTERNET permission, so the "nothing leaves the phone" claim holds. Git history has no keystore or keystore.properties.
 
 ## Status
-1 and 4-8 fixed on branch `fix/audit-bugs` (2026-12-04): unit tests, lintDebug, assembleDebug pass. Phone check on Infinix X6880 (Android 15): frame rates, game, slingshot, scroll acts ok; Android 8 path, midnight and unlock fixes not checkable there. Devices that ran the old build may hold fake 0-minute days: clear app data.
+1-9 and 13-21 fixed on branch `fix/audit-bugs` (2026-12-04): unit tests, lintDebug, assembleDebug pass. Finding 11: false claims removed from the listing. 21 covers the main count strings only. Finding 3 auto-hide differs from the zuno-overlay skill: phone held sideways, or a game in front (needs usage access). CI added (`.github/workflows/ci.yml`). R8 release build smoke-tested on the phone (signed with the debug key): Home, pet, game level, status bubble ok. Open, needs art or owner: 10, 12, package id, release keystore, privacy contact and hosted URL, adaptive icon. Real reboot not tested.
+Batch 1 detail: Phone check on Infinix X6880 (Android 15): frame rates, game, slingshot, scroll acts ok; Android 8 path, midnight and unlock fixes not checkable there. Devices that ran the old build may hold fake 0-minute days: clear app data.
 
 ## P0: blockers
 

@@ -16,9 +16,9 @@ Android overlay pet (Kotlin native, min SDK 26) that lives on top of the phone s
 
 ## Open (ask owner)
 - Mood priority order (proposal in zuno-brain).
-- Gradle project created (AGP 8.12, Kotlin 2.1.20, Gradle 8.14.3). M3 code written (UsageMath + UsageReader, exhausted/zombie/sad moods, goal prefs, usage-access button; crying/angry/shake not built; exhausted+sad have no art so use walk sheet). M2 code written (core-signals SignalBus, MoodResolver low-battery/sleepy, mood stills; overheat/charging art not done; priority low-batt > sleepy > normal still unconfirmed). M1 code written: :core-brain (PetMotion + tests), :feature-overlay, :app. Not yet verified on a device; M1 not done until then + checker agent.
+- Gradle project created (AGP 8.12, Kotlin 2.1.20, Gradle 8.14.3). M3 code written (UsageMath + UsageReader, exhausted/zombie/sad moods, goal prefs, usage-access button; crying/angry/shake not built; exhausted+sad have no art so use walk sheet). M2 code written (core-signals SignalBus, MoodResolver low-battery/sleepy, mood stills; overheat/charging art not done; priority low-batt > sleepy > normal still unconfirmed). M1 code written: :core-brain (PetMotion + tests), :feature-overlay, :app. Since verified on Infinix X6880.
 
-- M4 code written on feature/m4-app-ui: :feature-app-ui (Compose onboarding 5 steps, Home/Closet/Share tabs, Settings, OEM guide), live notification text, PetStats (+tests), top-3 apps. Builds + unit tests pass; NOT run on a device. Deferred: Share export (needs :data history, M5), streak/unlock logic (M5), closet outfit art, settings size/speed/sleep-hours/ignored-apps, OEM heartbeat detection, notification face icon, DataStore move (still SharedPreferences). OEM intents unverified per brand.
+- M4 code written on feature/m4-app-ui: :feature-app-ui (Compose onboarding 5 steps, Home/Closet/Share tabs, Settings, OEM guide), live notification text, PetStats (+tests), top-3 apps. Builds + unit tests pass; NOT run on a device. Share export and streak/unlock logic since built. Deferred: closet outfit art, settings size/speed/sleep-hours/ignored-apps, OEM heartbeat detection, notification face icon, DataStore move (still SharedPreferences). OEM intents unverified per brand.
 
 - SCOPE CHANGE (owner, 2026-12-01): ship ONCE when the app is fully complete (no early launch), and scroll tracking is IN scope. Opt-in AccessibilityService (:core-signals ScrollTrackerService) counts swipes per app and Instagram reels (no screen content read), pet looks up/down on swipes, reel count drives mood + Home. Accepted risk: Play AccessibilityService review, privacy policy/Data Safety/onboarding copy must be rewritten before release. Instagram Reels id `clips_viewer_view_pager` verified on Infinix X6880; other apps count swipes only. Steps: 1 counter+store (done, device-verified), 2 pet eyes follow swipes, 3 reel-driven moods, 4 Home count + consent screen + policy.
 
@@ -41,6 +41,7 @@ Before calling a milestone done: checker agent.
 Owner: fix all remaining audit findings on fix/audit-bugs, commit per batch, one push at the end. Batches: 2 pet restart, 3 overlay controls, 4 app bugs (9, 13-20), 5 copy/release/CI. Art and owner decisions (outfits, new moods, package id, keystore, contact email) stay open.
 Decisions: auto-hide = phone in landscape, or foreground app is a game (needs usage access); hide for 1 hour leaves an edge tab; low-battery default stays 5%.
 Done: tests + lintDebug + assembleDebug pass per batch, checker agent at end, phone check.
+State: batches 2-5 built and phone checked (2026-12-04), R8 release smoke tested. Checker, then owner YES for the push. Share export not checkable until a full week of data. Reboot not tested.
 
 ## Done: audit fixes, batch 1 (2026-12-04, branch fix/audit-bugs)
 Goal: fix docs/AUDIT.md findings 1, 4-8. Next batches: 2 (pet restart), then 3 (overlay controls).

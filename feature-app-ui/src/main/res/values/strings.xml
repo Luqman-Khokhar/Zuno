@@ -163,9 +163,9 @@
     <string name="item_crown">Crown</string>
     <string name="item_crown_req">30-day streak</string>
     <string name="item_eid">Eid outfit</string>
-    <string name="item_eid_req">Festival special</string>
+    <string name="item_eid_req">Coming later</string>
     <string name="item_cape">Cape</string>
-    <string name="item_cape_req">Evolve once</string>
+    <string name="item_cape_req">7-day streak</string>
 
     <!-- Share -->
     <string name="share_h1">Your week</string>

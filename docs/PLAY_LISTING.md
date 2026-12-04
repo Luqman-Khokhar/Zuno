@@ -11,14 +11,14 @@ A tiny purple buddy walks over your apps and reacts to how you use your phone.
 ## Full description
 Meet Zuno, a chubby little buddy who lives on top of your phone screen.
 
-He walks across your apps, hops when you tap him and falls when you drag him. And he feels how you use your phone:
+He walks across your apps, hops when you tap him and falls when you drag him. Hold him to see how he is doing, or hide him for an hour; he steps aside for games and sideways video. And he feels how you use your phone:
 
 • Low battery? His antennae turn red and he slows down.
-• Up past midnight? He puts on a nightcap and yawns.
+• Up past midnight? He puts on a nightcap and slows down.
 • Hours of nonstop scrolling? He gets exhausted, then turns into a zombie.
-• Stayed under your daily goal? He glows, and you build a streak.
+• Stayed under your daily goal? You build a streak.
 
-Unlock outfits with healthy habits, never with money. Share your weekly story card: "Touch Grass Champion" or "Certified Doomscroller".
+Share your weekly story card: "Touch Grass Champion" or "Certified Doomscroller".
 
 PRIVATE BY DESIGN
 Everything stays on your phone. No account, no ads, no tracking. Zuno sees how long you use apps and, only if you switch on scroll tracking, counts your swipes and reels. It never reads what is inside your apps.
