@@ -241,12 +241,12 @@
     <string name="throw_flick_sub">Drag him around and fling him.</string>
     <string name="throw_sling">Slingshot</string>
     <string name="throw_sling_sub">Pull back, aim with the dots and let go.</string>
-    <string name="mode_stars">Star Hunt: best ★ %1$d · bank ★ %2$d</string>
+    <string name="mode_stars">Game mode: best ★ %1$d · bank ★ %2$d</string>
     <string name="mode_pads">Set icon powers</string>
     <string name="mode_pads_sub">Opens on your home screen: bounce, ice, sticky or lava. A power stays with its spot, on every page.</string>
     <string name="shop_h">Star shop</string>
     <string name="shop_bank">★ %1$d</string>
-    <string name="shop_sub">Spend stars from Star Hunt. They are never sold for money.</string>
+    <string name="shop_sub">Spend stars from game mode. They are never sold for money.</string>
     <string name="shop_trails">Flight trails</string>
     <string name="shop_bursts">Landing effects</string>
     <string name="shop_buy">Buy</string>
@@ -269,8 +269,8 @@
     <string name="mode_free">Zuno Free</string>
     <string name="mode_free_sub">Big and free. Drag him and throw him anywhere.</string>
     <string name="mode_block">Zuno Block</string>
-    <string name="mode_block_sub">Small. Your home screen icons are blocks to land on and bounce off. Double-tap him there to play Star Hunt.</string>
-    <string name="mode_block_disclosure">To play with your icons, ZUNO uses the accessibility service to check which app is in front and, on your home screen, folders and app list, to see where the icons are. It reads only their positions, never their names or any text, saves nothing and sends nothing. You can switch back to Zuno Free at any time.</string>
+    <string name="mode_block_sub">Small. Your home screen icons are blocks to land on and bounce off. Double-tap him there for game mode: your app icons shuffled into new levels with powers.</string>
+    <string name="mode_block_disclosure">To play with your icons, ZUNO uses the accessibility service to check which app is in front and, on your home screen, folders and app list, to see where the icons are. It reads only their positions, never their names or any text, saves nothing and sends nothing. Game mode shows copies of your app icons, leaving religious apps out; it reads icons and app names from your phone while you play and saves or sends nothing. You can switch back to Zuno Free at any time.</string>
     <string name="mode_agree">I agree, turn on</string>
     <string name="mode_needs_access">Turn on the accessibility switch to make icons solid</string>
     <string name="consent_never_title">What it never does</string>

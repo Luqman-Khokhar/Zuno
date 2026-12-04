@@ -29,10 +29,14 @@
     </plurals>
     <string name="game_bank">Bank ★ %1$d</string>
     <string name="game_again">Double-tap him to play again</string>
-    <string name="pad_trampoline">BOUNCE</string>
-    <string name="pad_ice">ICE</string>
-    <string name="pad_sticky">STICKY</string>
-    <string name="pad_lava">LAVA</string>
+    <string name="arena_exit">Exit</string>
+    <string name="arena_level">Level %1$d</string>
+    <string name="arena_level_earned">Level %1$d  ·  +%2$d to your bank</string>
+    <string name="arena_level_practice">Level %1$d  ·  practice</string>
+    <string name="arena_break_title">%1$d levels done</string>
+    <string name="arena_break_sub">Good run. Time for a break?</string>
+    <string name="arena_leave">Take a break</string>
+    <string name="arena_keep">Keep playing</string>
     <string name="pad_hint">Tap an icon to change its power</string>
     <string name="pad_done">Done</string>
 </resources>

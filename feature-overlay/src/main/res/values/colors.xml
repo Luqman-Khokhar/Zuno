@@ -8,4 +8,7 @@
     <color name="pad_sticky">#FFFFB3E6</color>
     <color name="pad_lava">#FFFF8A5C</color>
     <color name="pad_dim">#66000000</color>
+    <color name="arena_top">#FF1A1033</color>
+    <color name="arena_bottom">#FF4A2C85</color>
+    <color name="arena_tile">#FF6A3FD0</color>
 </resources>

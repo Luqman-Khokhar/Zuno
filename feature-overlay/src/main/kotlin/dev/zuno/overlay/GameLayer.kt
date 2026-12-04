@@ -62,7 +62,15 @@ class GameLayer(ctx: Context) {
                 canvas.drawPath(star, fill)
                 canvas.drawPath(star, edge)
                 // Gold is also marked with a ring, not by colour alone.
-                if (s.gold) canvas.drawCircle(s.x, s.y, r + 5f * dp, edge)
+                if (s.gold) {
+                    // Pale inside dark, so the ring reads on light and dark backgrounds alike.
+                    canvas.drawCircle(s.x, s.y, r + 5f * dp, edge)
+                    fill.style = Paint.Style.STROKE
+                    fill.strokeWidth = 2f * dp
+                    fill.color = context.getColor(R.color.game_card_text)
+                    canvas.drawCircle(s.x, s.y, r + 7f * dp, fill)
+                    fill.style = Paint.Style.FILL
+                }
             }
             for ((p, age) in pops) {
                 outlined(canvas, context.getString(R.string.game_pop, p.points), p.x, p.y - age * 40f * dp, 20f)
