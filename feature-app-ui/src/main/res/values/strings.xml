@@ -107,8 +107,31 @@
     <string name="why_low_battery">Battery is at %1$d%%. His antennae turned red. Plug in soon!</string>
     <string name="why_sleepy">It’s past midnight. He put on his nightcap.</string>
     <string name="why_exhausted">An hour or more without a break. He is out of breath.</string>
-    <string name="why_zombie">3h of nonstop scrolling. His brain is mush.</string>
+    <string name="why_zombie">3 hours on the phone with no real break. His brain is mush.</string>
     <string name="why_sad">You are over your daily goal. He misses you.</string>
+
+    <string name="why_scroll">%1$s: %2$d %3$s today, and your limit is %4$d.</string>
+
+    <!-- Mood meter -->
+    <string name="meter_title">How he is holding up</string>
+    <string name="meter_alt">Tiredness meter. He is %1$s.</string>
+    <string name="meter_happy">Happy</string>
+    <string name="meter_tired">Tired</string>
+    <string name="meter_zombie">Zombie</string>
+    <string name="meter_now">He is happy. Keep taking breaks.</string>
+    <string name="meter_plug">Plug in the charger.</string>
+    <string name="meter_rest">Back to happy: put the phone down for over %1$d minutes.</string>
+    <string name="meter_rest_plug">Back to happy: plug in and put the phone down for over %1$d minutes.</string>
+    <string name="meter_morning">Back to happy: at %1$s, after his sleep.</string>
+    <string name="meter_tomorrow">Back to happy: tomorrow at %1$s. Today\'s totals reset at midnight, then he sleeps.</string>
+    <string name="meter_after_rest">A break of over %1$d minutes makes him %2$s.</string>
+    <string name="meter_limit_hint">Past a scroll limit? You can change it in Settings.</string>
+    <string name="meter_worse">He will be %1$s after:</string>
+    <string name="meter_worse_min">%1$s more without a break</string>
+    <string name="meter_worse_scroll">%1$d more %2$s on %3$s</string>
+    <string name="meter_worse_scroll_or">or %1$d more %2$s on %3$s</string>
+    <string name="meter_sad">Sad after %1$s more screen time, when you pass your daily goal.</string>
+    <string name="meter_worst">This is as bad as it gets.</string>
 
     <!-- Closet -->
     <string name="closet_h1">Closet</string>

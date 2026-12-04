@@ -68,6 +68,7 @@ object ZunoColors {
     val Energy = Color(0xFFE0A800)
     val Health = Color(0xFF2E9E62)
     val Streak = Color(0xFFB26A00)
+    val Alert = Color(0xFFE5534B)
 }
 
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
