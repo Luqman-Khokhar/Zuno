@@ -26,6 +26,8 @@ Android overlay pet (Kotlin native, min SDK 26) that lives on top of the phone s
 
 - Play modes (owner, 2026-12-03): Settings "How he plays": Zuno Free (default, full size, no collisions) or Zuno Block (small, default-launcher icons are solid via accessibility, own disclosure dialog, launcher added to service packages only while active, positions never stored). Policy/listing text updated. Verified on Infinix XOS only.
 
+- Zuno Block game (owner picked Star Hunt, power icons, rewards on 2026-12-03): plan in docs/GAME_PLAN.md. Steps A (slingshot, Flick/Slingshot setting), B (Star Hunt rounds) and C (result card, best, bank, 5 paid rounds a day, double after under-goal day) built. D (icon powers + editor) built and phone tested; checker findings fixed (lava wall trap, BlockBus.editing keeps blocks while editor is up). E (star shop in Closet, trails and landing bursts drawn in GameLayer) built and phone tested. Aim line = PetMotion.preview (ghost copy; flight runs in fixed 1/60 slices so line matches at any frame rate), faded after first bounce, shorter in rounds, band shows strength, haptic at full pull (VIBRATE permission needed on the Infinix). Overlay reads yesterday's usage itself via UsageDays. Unreadable apps give a null window root: IconScanner clears blocks after two such ticks.
+
 ## Done criteria per milestone
 M1: overlay permission, foreground service, pet-sized overlay, walk sheet playing, walks + turns at edges, tap bounce, drag+gravity, tested on a low-end device.
 M2: battery/time signals -> moods. M3: usage + escalation + goal. M4: onboarding + 3 tabs + notification + OEM guide. M5: share card, streaks/unlocks, privacy policy, Play listing.

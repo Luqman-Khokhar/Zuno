@@ -33,10 +33,11 @@ PERMISSIONS, EXPLAINED
 Lifestyle (or Health & Fitness). Tags: digital wellbeing, screen time, virtual pet.
 
 ## Permission justifications (Play Console)
-- SYSTEM_ALERT_WINDOW: the pet character is drawn over other apps. This is the core feature. Window is pet-sized only, never full screen, never reads content.
+- SYSTEM_ALERT_WINDOW: the pet character is drawn over other apps. This is the core feature. The pet window is pet-sized. While the user aims, plays Star Hunt or sets icon powers, or while a bought effect is fading, full-screen layers (up to two while aiming) draw on top; they let touches pass through, except the icon power editor, which has a Done button. Never reads content.
 - PACKAGE_USAGE_STATS: foreground time per app to compute screen time and mood. On-device only. No content, no upload. App is fully usable if the user skips it.
 - FOREGROUND_SERVICE_SPECIAL_USE: continuous overlay pet. Subtype text in manifest: "Shows an animated pet character on top of other apps". Prepare a short screen recording showing the overlay pet + the persistent notification and the "Put him away" action.
 - POST_NOTIFICATIONS: the foreground-service status notification.
+- VIBRATE: one haptic tick at full slingshot pull.
 - AccessibilityService (Play Console declaration, high risk, expect review): optional wellbeing feature, off by default and enabled by the user in system settings after an in-app disclosure screen. Reads only package name, scroll direction, list position and the scrolled view id, only for 8 listed apps (see `res/xml/scroll_tracker_config.xml` `packageNames`). In the opt-in Zuno Block mode (own disclosure dialog) it checks which app is in front and reads the on-screen rectangles of tappable items of the default launcher (home screen, folders, app list), added to the service package list only while that mode is active; used live, never stored. Does not read text or content, takes no actions, does not perform gestures. Stores daily swipe and reel counts on-device only, never transmitted. Reviewers need steps and a screen recording of the consent screen, enabling the service, and the Home count. Honest risk: Play often rejects accessibility use that is not for accessibility; prepare an appeal and consider a build without the service.
 - RECEIVE_BOOT_COMPLETED: only if boot restart is implemented (check manifest before declaring).
 
