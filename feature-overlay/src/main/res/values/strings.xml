@@ -35,4 +35,12 @@
     <string name="arena_break">%1$d levels done. Time for a break?</string>
     <string name="pad_hint">Tap an icon to change its power</string>
     <string name="pad_done">Done</string>
+    <string name="status_title">%1$s · %2$s</string>
+    <string name="status_today">%1$dh %2$02dm today</string>
+    <string name="status_stat">%1$s %2$d</string>
+    <string name="status_mood">Mood</string>
+    <string name="status_energy">Energy</string>
+    <string name="status_health">Health</string>
+    <string name="status_hide">Hide him for 1 hour</string>
+    <string name="status_back">Bring him back</string>
 </resources>

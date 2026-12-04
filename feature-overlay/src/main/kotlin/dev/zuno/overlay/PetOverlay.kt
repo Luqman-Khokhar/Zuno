@@ -15,6 +15,7 @@ import dev.zuno.brain.Behavior
 import dev.zuno.brain.Block
 import dev.zuno.brain.Effects
 import dev.zuno.brain.FxSlot
+import dev.zuno.brain.HideRules
 import dev.zuno.brain.Mood
 import dev.zuno.brain.PetMotion
 import dev.zuno.brain.Pads
@@ -97,6 +98,10 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         Mood.Zombie to SpriteSheet.load(ctx, cellDp * density, "walk_zombie"),
     )
     private val performer = ScrollPerformer()
+    /** Set by the service: what the bubble shows, and what "hide him" does. */
+    var status: () -> PetStatus? = { null }
+    var onHideAsked: () -> Unit = {}
+    private val bubble = StatusBubble(ctx, onHide = { onHideAsked() }, onClosed = { motion.canWalk = !arena.isOpen && performer.act == ScrollAct.None })
     private val actSheets = HashMap<ScrollAct, SpriteSheet>()
     private val view = PetView(ctx, sheet, motion, stills, moodSheets).also { v ->
         if (slingshot) v.sling = sling
@@ -107,6 +112,10 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
             syncAct()
         }
         v.onTouched = ::wake
+        v.onLongPress = ::showStatus
+        v.onReleased = { fingerX, velX ->
+            if (!arena.isOpen && HideRules.droppedOffEdge(fingerX, screenW.toFloat(), velX, density)) v.post { onHideAsked() }
+        }
     }
     private val choreographer = Choreographer.getInstance()
 
@@ -192,7 +201,31 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         choreographer.postFrameCallback(frameCb)
     }
 
+    /** Takes him off the screen, or puts him back on the floor where he left. */
+    fun setHidden(hidden: Boolean) {
+        if (hidden && added) {
+            pause()
+            runCatching { wm.removeView(view) }
+            added = false
+        } else if (!hidden && !added) {
+            refreshBounds()
+            motion.placeOnFloor(motion.x)
+            lastX = Int.MIN_VALUE
+            applyPosition()
+            wm.addView(view, lp)
+            added = true
+        }
+    }
+
+    private fun showStatus() {
+        if (!added || arena.isOpen || padEditor.isOpen) return
+        val now = status() ?: return
+        motion.canWalk = false
+        bubble.show(now, lp.y, lp.y + lp.height, screenW, screenH)
+    }
+
     fun pause() {
+        bubble.hide()
         padEditor.hide()
         endGame()
         gameLayer.remove()
@@ -244,7 +277,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
     }
 
     private fun openPadEditor() {
-        if (!small || blocks.isEmpty() || SystemClock.uptimeMillis() > editBy) return
+        if (!added || !small || blocks.isEmpty() || SystemClock.uptimeMillis() > editBy) return
         editBy = 0L
         endGame()
         padEditor.show(blocks, screenW, screenH)
@@ -259,6 +292,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
     /** Game mode: Zuno Block only, and started from the home screen. */
     private fun startGame() {
         if (!small || blocks.isEmpty() || padEditor.isOpen) return
+        bubble.hide()
         performer.reset()
         syncAct()
         level = ZunoPrefs.arenaLevel(ctx)
@@ -382,7 +416,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
 
     fun setMood(mood: Mood) {
         view.mood = mood
-        motion.canWalk = !arena.isOpen && performer.act == ScrollAct.None
+        motion.canWalk = !arena.isOpen && !bubble.isOpen && performer.act == ScrollAct.None
         motion.speedScale = when (mood) {
             Mood.LowBattery -> 0.5f
             Mood.Zombie -> 0.4f
@@ -395,6 +429,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
     }
 
     fun onConfigChanged() {
+        bubble.hide()
         padEditor.hide()
         endGame()
         gameLayer.remove()
@@ -438,7 +473,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         val next = if (act == ScrollAct.None) null else actSheets.getOrPut(act) {
             SpriteSheet.load(ctx, cellDp * density, actAsset(act), fullCell = true)
         }
-        motion.canWalk = next == null && !arena.isOpen
+        motion.canWalk = next == null && !arena.isOpen && !bubble.isOpen
         view.actMs = next?.let { min((performer.elapsed * 1000f).toInt(), if (act.onceMs != null) it.totalMs - 1 else Int.MAX_VALUE) } ?: 0
         if (view.actSheet === next) return
         view.actSheet = next

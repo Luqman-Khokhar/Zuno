@@ -30,6 +30,7 @@ object ZunoPrefs {
     private const val STAR_DAY = "star_day"
     private const val STAR_PAID = "star_paid_today"
     private const val PET_OUT = "pet_out"
+    private const val HIDDEN_UNTIL = "hidden_until"
     const val DEFAULT_NAME = "Buddy"
 
     private fun p(ctx: Context) = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -139,6 +140,13 @@ object ZunoPrefs {
 
     fun setPetWanted(ctx: Context, on: Boolean) {
         p(ctx).edit().putBoolean(PET_OUT, on).apply()
+    }
+
+    /** Wall time until which the user sent him away; 0 = not away. */
+    fun hiddenUntil(ctx: Context): Long = p(ctx).getLong(HIDDEN_UNTIL, 0L)
+
+    fun setHiddenUntil(ctx: Context, at: Long) {
+        p(ctx).edit().putLong(HIDDEN_UNTIL, at).apply()
     }
 
     fun oemGuideSeen(ctx: Context): Boolean = p(ctx).getBoolean(OEM_SEEN, false)
