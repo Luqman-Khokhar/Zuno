@@ -24,12 +24,21 @@ import androidx.compose.ui.unit.dp
 
 /** Choice between Zuno Free and Zuno Block. Block needs its own yes, and the accessibility switch. */
 @Composable
-fun PlayModeCard(ui: UiState, onMode: (Boolean) -> Unit, onAccessibility: () -> Unit) {
+fun PlayModeCard(ui: UiState, onMode: (Boolean) -> Unit, onAccessibility: () -> Unit, onPads: () -> Unit) {
     var asking by rememberSaveable { mutableStateOf(false) }
     Card { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.mode_h), style = body(15, 700))
         ModeRow(stringResource(R.string.mode_free), stringResource(R.string.mode_free_sub), !ui.blockMode) { onMode(false) }
         ModeRow(stringResource(R.string.mode_block), stringResource(R.string.mode_block_sub), ui.blockMode) { if (!ui.blockMode) asking = true }
+        if (ui.blockMode && ui.starBest > 0) {
+            Text(stringResource(R.string.mode_stars, ui.starBest, ui.starBank), style = body(13, 700, ZunoColors.Accent))
+        }
+        if (ui.blockMode && ui.scrollOn && ui.overlayGranted) {
+            TextButton(onClick = onPads, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.mode_pads), style = body(14, 700, ZunoColors.Primary))
+            }
+            Text(stringResource(R.string.mode_pads_sub), style = body(13, 400, ZunoColors.Muted))
+        }
         if (ui.blockMode && !ui.scrollOn) {
             TextButton(onClick = onAccessibility, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.mode_needs_access), style = body(14, 700, ZunoColors.Primary))
@@ -54,6 +63,16 @@ fun PlayModeCard(ui: UiState, onMode: (Boolean) -> Unit, onAccessibility: () -> 
             },
         )
     }
+}
+
+/** Flick or slingshot, in both play modes. */
+@Composable
+fun ThrowStyleCard(slingshot: Boolean, onSet: (Boolean) -> Unit) {
+    Card { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.throw_h), style = body(15, 700))
+        ModeRow(stringResource(R.string.throw_flick), stringResource(R.string.throw_flick_sub), !slingshot) { onSet(false) }
+        ModeRow(stringResource(R.string.throw_sling), stringResource(R.string.throw_sling_sub), slingshot) { onSet(true) }
+    } }
 }
 
 @Composable

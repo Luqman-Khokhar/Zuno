@@ -75,7 +75,7 @@ fun AppRoot(vm: AppViewModel) {
                 Column(Modifier.weight(1f).fillMaxWidth().statusBarsPadding().verticalScroll(rememberScrollState()).padding(top = 20.dp, bottom = 12.dp)) {
                     when (tab) {
                         0 -> HomeTab(vm, ui, signals, onSettings = { overlay = Overlay.Settings }, onOem = { overlay = Overlay.Oem }, onScroll = { consentFromSettings = false; overlay = Overlay.Consent })
-                        1 -> ClosetTab(ui, vm::setClosetPick)
+                        1 -> ClosetTab(ui, vm::setClosetPick, vm::buyFx, vm::equipFx)
                         else -> ShareTab(ui)
                     }
                 }
