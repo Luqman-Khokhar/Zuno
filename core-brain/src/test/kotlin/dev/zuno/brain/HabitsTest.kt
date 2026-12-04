@@ -44,6 +44,18 @@ class HabitsTest {
         assertTrue(Habits.CROWN in Habits.unlocked(run(70, 30, 100), today = 100))
     }
 
+    @Test fun earnedItemsStayAfterStreakBreaks() {
+        val d = run(10, 30, 100) + day(40, 600) + day(99, 600)
+        assertEquals(0, Habits.streak(d, today = 100))
+        val u = Habits.unlocked(d, today = 100)
+        assertTrue(Habits.SHADES in u && Habits.CAPE in u && Habits.CROWN in u)
+    }
+
+    @Test fun gapOrOverGoalDaySplitsBestStreak() {
+        assertEquals(4, Habits.bestStreak(run(10, 3, 100) + run(14, 4, 100) + day(18, 600), today = 100))
+        assertEquals(0, Habits.bestStreak(listOf(day(100, 10)), today = 100))
+    }
+
     @Test fun scarfNeedsTenOnGoalDaysAnywhere() {
         val d = run(10, 5, 100) + run(50, 5, 100)
         assertTrue(Habits.SCARF in Habits.unlocked(d, today = 100))

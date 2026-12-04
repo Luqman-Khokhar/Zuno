@@ -29,6 +29,8 @@ class PetView(
     var actSheet: SpriteSheet? = null
     var actMs = 0
     var onGrab: () -> Unit = {}
+    /** After any touch, once it has been applied. */
+    var onTouched: () -> Unit = {}
     var onDoubleTap: () -> Unit = {}
     /** Asked as a drag starts; false leaves him alone for this touch. */
     var mayGrab: () -> Boolean = { true }
@@ -151,6 +153,8 @@ class PetView(
                 dragging = false
             }
         }
+        // A finger resting before a drag starts changes nothing; anything else may change his pace.
+        if (e.actionMasked != MotionEvent.ACTION_MOVE || dragging) onTouched()
         return true
     }
 }

@@ -106,6 +106,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
             performer.reset()
             syncAct()
         }
+        v.onTouched = ::wake
     }
     private val choreographer = Choreographer.getInstance()
 
@@ -139,20 +140,33 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
             if (!running) return
             if (lastNanos == 0L) lastNanos = frameTimeNanos
             val dt = (frameTimeNanos - lastNanos) / 1_000_000_000f
-            val interval = when {
-                motion.behavior == Behavior.Dragged -> 0f
-                game != null -> 1f / 60f
-                motion.isActive || effects.alive || performer.act != ScrollAct.None -> 1f / 30f
-                else -> 1f / 10f
-            }
+            val interval = frameInterval()
             if (dt >= interval - 0.004f) {
                 lastNanos = frameTimeNanos
                 // The swipe window and act timings follow real time, also at the 10 fps idle rate.
                 performer.step(min(dt, 0.25f))
-                tick(min(dt, 0.05f))
+                // The cap only absorbs stalls: it must stay above the interval, or idle time runs slow.
+                tick(min(dt, max(0.05f, interval + 0.025f)))
             }
-            choreographer.postFrameCallback(this)
+            // Sleep until shortly before the next frame is due instead of waking on every screen refresh.
+            val wait = frameInterval() - (frameTimeNanos - lastNanos) / 1_000_000_000f - FRAME_LEAD
+            choreographer.removeFrameCallback(this)
+            choreographer.postFrameCallbackDelayed(this, max(0f, wait * 1000f).toLong())
         }
+    }
+
+    private fun frameInterval() = when {
+        motion.behavior == Behavior.Dragged -> 0f
+        game != null -> 1f / 60f
+        motion.isActive || effects.alive || performer.act != ScrollAct.None -> 1f / 30f
+        else -> 1f / 10f
+    }
+
+    /** Something just happened: do not sit out the rest of a slow idle wait. */
+    private fun wake() {
+        if (!running) return
+        choreographer.removeFrameCallback(frameCb)
+        choreographer.postFrameCallback(frameCb)
     }
 
     /** One tick as the pull reaches full strength. */
@@ -203,6 +217,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         // He sits and watches in every mood; the mood art returns when he gets up.
         performer.onScroll(dir, newSwipe)
         syncAct()
+        wake()
     }
 
     fun setBlocks(raw: List<Block>) {
@@ -215,6 +230,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
             return
         }
         motion.setBlocks(next)
+        wake()
         gameLayer.setBlocks(next)
         // The result card must not follow the user into another app.
         if (next.isEmpty() && game == null) gameLayer.hide()
@@ -295,6 +311,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         gameLayer.setBlocks(next)
         gameLayer.show(round, screenW, screenH)
         raisePet()
+        wake()
     }
 
     private fun levelWon(score: Int) {
@@ -493,6 +510,8 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         /** An icon within this of a saved spot gets its power, dp. */
         private const val PAD_TOLERANCE = 24f
         private const val EDIT_WAIT_MS = 15_000L
+        /** Seconds before a frame is due to ask for it, so the right screen refresh is not missed. */
+        private const val FRAME_LEAD = 0.012f
         /** Aim dots, 0.05 s apart; longer among icons so the rebounds show. */
         private const val FREE_DOTS = 12
         private const val BLOCK_DOTS = 20
