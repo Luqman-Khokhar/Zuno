@@ -15,6 +15,7 @@ ZUNO is a virtual pet that lives on your Android screen and reacts to your phone
 | Notifications | Shows the pet's status in the status bar | — |
 | Vibrate | One short tick when a slingshot pull reaches full strength; follows your touch vibration setting | — |
 | Foreground service | Keeps the pet running while it is on screen | — |
+| Run at startup | Brings the pet back after a reboot or app update, only if you had him on screen | — |
 | Battery level, charging and temperature | Changes the pet's mood (for example low battery) | — |
 
 ## What is stored

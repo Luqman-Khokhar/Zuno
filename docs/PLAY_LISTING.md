@@ -40,7 +40,7 @@ Lifestyle (or Health & Fitness). Tags: digital wellbeing, screen time, virtual p
 - POST_NOTIFICATIONS: the foreground-service status notification.
 - VIBRATE: one haptic tick at full slingshot pull.
 - AccessibilityService (Play Console declaration, high risk, expect review): optional wellbeing feature, off by default and enabled by the user in system settings after an in-app disclosure screen. Reads only package name, scroll direction, list position and the scrolled view id, only for 8 listed apps (see `res/xml/scroll_tracker_config.xml` `packageNames`). In the opt-in Zuno Block mode (own disclosure dialog) it checks which app is in front and reads the on-screen rectangles of tappable items of the default launcher (home screen, folders, app list), added to the service package list only while that mode is active; used live, never stored. Does not read text or content, takes no actions, does not perform gestures. Stores daily swipe and reel counts on-device only, never transmitted. Reviewers need steps and a screen recording of the consent screen, enabling the service, and the Home count. Honest risk: Play often rejects accessibility use that is not for accessibility; prepare an appeal and consider a build without the service.
-- RECEIVE_BOOT_COMPLETED: only if boot restart is implemented (check manifest before declaring).
+- RECEIVE_BOOT_COMPLETED: brings the pet back after a reboot, only if the user had him on screen.
 
 ## Data safety form
 Data collected: none. Data shared: none. Encrypted in transit: n/a (no network). Deletion: uninstall or clear storage.

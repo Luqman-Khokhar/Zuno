@@ -29,6 +29,7 @@ object ZunoPrefs {
     private const val STAR_BEST = "star_best"
     private const val STAR_DAY = "star_day"
     private const val STAR_PAID = "star_paid_today"
+    private const val PET_OUT = "pet_out"
     const val DEFAULT_NAME = "Buddy"
 
     private fun p(ctx: Context) = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -131,6 +132,13 @@ object ZunoPrefs {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == BLOCK_MODE || key == SLINGSHOT) action() }
         p(ctx).registerOnSharedPreferenceChangeListener(listener)
         return { p(ctx).unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
+    /** The user wants him on screen: kept so he returns after a reboot, an update or a kill. */
+    fun petWanted(ctx: Context): Boolean = p(ctx).getBoolean(PET_OUT, false)
+
+    fun setPetWanted(ctx: Context, on: Boolean) {
+        p(ctx).edit().putBoolean(PET_OUT, on).apply()
     }
 
     fun oemGuideSeen(ctx: Context): Boolean = p(ctx).getBoolean(OEM_SEEN, false)

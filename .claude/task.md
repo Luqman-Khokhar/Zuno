@@ -37,7 +37,12 @@ M1: overlay permission, foreground service, pet-sized overlay, walk sheet playin
 M2: battery/time signals -> moods. M3: usage + escalation + goal. M4: onboarding + 3 tabs + notification + OEM guide. M5: share card, streaks/unlocks, privacy policy, Play listing.
 Before calling a milestone done: checker agent.
 
-## Current work: audit fixes, batch 1 (2026-12-04, branch fix/audit-bugs)
+## Audit fixes, rest (2026-12-04)
+Owner: fix all remaining audit findings on fix/audit-bugs, commit per batch, one push at the end. Batches: 2 pet restart, 3 overlay controls, 4 app bugs (9, 13-20), 5 copy/release/CI. Art and owner decisions (outfits, new moods, package id, keystore, contact email) stay open.
+Decisions: auto-hide = phone in landscape, or foreground app is a game (needs usage access); hide for 1 hour leaves an edge tab; low-battery default stays 5%.
+Done: tests + lintDebug + assembleDebug pass per batch, checker agent at end, phone check.
+
+## Done: audit fixes, batch 1 (2026-12-04, branch fix/audit-bugs)
 Goal: fix docs/AUDIT.md findings 1, 4-8. Next batches: 2 (pet restart), then 3 (overlay controls).
 Decisions: unlocks computed from best streak in history (no new storage); usage events read 12 h before the window and clipped; days with no sessions are not stored; below API 28 swipe delta comes from list position.
 Done: unit tests + lintDebug + assembleDebug pass, checker agent run, phone check on Infinix X6880 (Android 15) 2026-12-04. Below API 28 path not checked on a device.

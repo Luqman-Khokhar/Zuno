@@ -84,7 +84,11 @@ class OverlayService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) stopSelf()
+        if (intent?.action == ACTION_STOP) {
+            ZunoPrefs.setPetWanted(this, false)
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (intent?.action == ACTION_EDIT_PADS) overlay?.editPads()
         return START_STICKY
     }
@@ -194,15 +198,24 @@ class OverlayService : Service() {
             private set
 
         fun start(ctx: Context) {
+            ZunoPrefs.setPetWanted(ctx, true)
             ctx.startForegroundService(Intent(ctx, OverlayService::class.java))
         }
 
         /** Lets him out if needed and opens the power editor once the home screen shows. */
         fun editPads(ctx: Context) {
+            ZunoPrefs.setPetWanted(ctx, true)
             ctx.startForegroundService(Intent(ctx, OverlayService::class.java).setAction(ACTION_EDIT_PADS))
         }
 
+        /** Brings back a pet the user left out, if the system still lets us. */
+        fun restore(ctx: Context) {
+            if (running || !ZunoPrefs.petWanted(ctx) || !Settings.canDrawOverlays(ctx)) return
+            runCatching { ctx.startForegroundService(Intent(ctx, OverlayService::class.java)) }
+        }
+
         fun stop(ctx: Context) {
+            ZunoPrefs.setPetWanted(ctx, false)
             ctx.stopService(Intent(ctx, OverlayService::class.java))
         }
     }

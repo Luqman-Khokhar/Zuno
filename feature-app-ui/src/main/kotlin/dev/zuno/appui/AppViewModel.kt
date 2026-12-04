@@ -136,6 +136,7 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
         }
         CloseDaysWorker.schedule(app)
         refresh()
+        if (!OverlayService.running && ZunoPrefs.petWanted(app) && Settings.canDrawOverlays(app)) setPetOut(true)
     }
 
     fun onStop() {
