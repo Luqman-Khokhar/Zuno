@@ -241,7 +241,7 @@
     <string name="throw_flick_sub">Drag him around and fling him.</string>
     <string name="throw_sling">Slingshot</string>
     <string name="throw_sling_sub">Pull back, aim with the dots and let go.</string>
-    <string name="mode_stars">Game mode: best ★ %1$d · bank ★ %2$d</string>
+    <string name="mode_stars">Game mode: level %3$d · best ★ %1$d · bank ★ %2$d</string>
     <string name="mode_pads">Set icon powers</string>
     <string name="mode_pads_sub">Opens on your home screen: bounce, ice, sticky or lava. A power stays with its spot, on every page.</string>
     <string name="shop_h">Star shop</string>

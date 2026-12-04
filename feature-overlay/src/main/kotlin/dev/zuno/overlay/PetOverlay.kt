@@ -47,10 +47,8 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
     private val gameLayer = GameLayer(ctx)
     private val effects = Effects(density)
     private var game: StarGame? = null
-    private var resultFor = 0f
-    private val arena = ArenaLayer(ctx, ::leaveByChoice, ::keepPlaying)
-    private var level = 0
-    private var lastResult: RoundResult? = null
+    private val arena = ArenaLayer(ctx, ::endGame, ::startLevel)
+    private var level = 1
     @Volatile private var underGoalYesterday = false
     private var blocks: List<Block> = emptyList()
     private var found: List<Block> = emptyList()
@@ -103,7 +101,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
     private val view = PetView(ctx, sheet, motion, stills, moodSheets).also { v ->
         if (slingshot) v.sling = sling
         v.mayGrab = { game?.tryGrab(motion.behavior == Behavior.Falling) ?: true }
-        v.onDoubleTap = { if (arena.isOpen) leaveByChoice() else startGame() }
+        v.onDoubleTap = { if (arena.isOpen) endGame() else startGame() }
         v.onGrab = {
             performer.reset()
             syncAct()
@@ -152,7 +150,6 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
                 // The swipe window and act timings follow real time, also at the 10 fps idle rate.
                 performer.step(min(dt, 0.25f))
                 tick(min(dt, 0.05f))
-                stepResult(min(dt, 0.25f))
             }
             choreographer.postFrameCallback(this)
         }
@@ -248,23 +245,18 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         if (!small || blocks.isEmpty() || padEditor.isOpen) return
         performer.reset()
         syncAct()
-        resultFor = 0f
-        level = 0
-        lastResult = null
+        level = ZunoPrefs.arenaLevel(ctx)
         checkYesterday()
         // Our own windows turning active must not read as the home screen going away.
         BlockBus.editing = true
         gameLayer.remove()
         arena.show(screenW, screenH)
         motion.placeOnFloor(screenW / 2f)
-        nextLevel()
+        between(ctx.getString(R.string.arena_level, level), goalText(), R.string.arena_start)
         raisePet()
     }
 
-    private fun keepPlaying() {
-        nextLevel()
-        raisePet()
-    }
+    private fun goalText() = ctx.getString(R.string.arena_goal, ArenaLevels.target(level), StarGame.ROUND_S.toInt())
 
     /** Windows stack in the order added, and he has to be on top of the game screen and the stars. */
     private fun raisePet() {
@@ -276,20 +268,24 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         }
     }
 
-    /** A fresh scatter of icons and a new 30 s of stars. */
-    private fun nextLevel() {
+    /** A card between levels: no round runs and nothing is solid until its button is pressed. */
+    private fun between(title: String, text: String, go: Int) {
+        if (game != null) leaveRound()
+        gameLayer.remove()
+        motion.setBlocks(emptyList())
+        motion.placeOnFloor(motion.x)
+        motion.canWalk = false
+        arena.showCard(title, text, go)
+    }
+
+    /** A fresh scatter of icons and 30 s to reach this level's score. */
+    private fun startLevel() {
         if (!arena.isOpen) return
-        level++
         val next = ArenaLevels.make(screenW.toFloat(), floorY.toFloat(), density)
-        val paid = lastResult
-        val title = when {
-            paid == null || paid.score == 0 -> ctx.getString(R.string.arena_level, level)
-            paid.earned > 0 -> ctx.getString(R.string.arena_level_earned, level, paid.earned)
-            else -> ctx.getString(R.string.arena_level_practice, level)
-        }
-        arena.setLevel(next, title)
+        val target = ArenaLevels.target(level)
+        arena.setLevel(next, ctx.getString(R.string.arena_banner, level, target))
         motion.setBlocks(next)
-        val round = StarGame(density, screenW.toFloat(), floorY.toFloat(), next, midX(), midY())
+        val round = StarGame(density, screenW.toFloat(), floorY.toFloat(), next, midX(), midY(), target = target)
         game = round
         motion.onBlockHit = round::hitBlock
         motion.onFloorHit = round::hitFloor
@@ -298,32 +294,30 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         view.sling = sling
         gameLayer.setBlocks(next)
         gameLayer.show(round, screenW, screenH)
+        raisePet()
     }
 
-    private fun levelOver(score: Int) {
-        lastResult = payRound(score)
-        if (level % ArenaLevels.BREAK_AT != 0) {
-            nextLevel()
-            return
-        }
-        leaveRound()
-        gameLayer.hide()
-        // No invisible blocks behind the card, and him out of the way of its buttons.
-        motion.setBlocks(emptyList())
-        motion.placeOnFloor(motion.x)
-        motion.canWalk = false
-        arena.showBreak(level)
+    private fun levelWon(score: Int) {
+        val r = payRound(score)
+        val done = level
+        level++
+        ZunoPrefs.setArenaLevel(ctx, level)
+        val lines = mutableListOf(
+            ctx.getString(R.string.game_score, r.score),
+            if (r.newBest) ctx.getString(R.string.game_new_best) else ctx.getString(R.string.game_best, r.best),
+            when {
+                r.earned > 0 -> ctx.getString(if (r.doubled) R.string.game_earned_double else R.string.game_earned, r.earned)
+                else -> ctx.getString(R.string.game_practice_note, StarBank.PAID_ROUNDS)
+            },
+            ctx.getString(R.string.game_bank, r.stars),
+            ctx.getString(R.string.arena_next, level, goalText()),
+        )
+        if (done % ArenaLevels.BREAK_AT == 0) lines.add(ctx.getString(R.string.arena_break, done))
+        between(ctx.getString(R.string.arena_won, done), lines.joinToString("\n"), R.string.arena_next_go)
     }
 
-    /** Exit button, double-tap or left idle: back home, with the last level's result for a moment. */
-    private fun leaveByChoice() {
-        val result = lastResult
-        endGame()
-        if (result != null) {
-            gameLayer.showResult(result)
-            gameLayer.showEffects(effects, screenW, screenH)
-            resultFor = RESULT_S
-        }
+    private fun levelLost(score: Int) {
+        between(ctx.getString(R.string.arena_lost), ctx.getString(R.string.arena_lost_text, level, score, ArenaLevels.target(level)), R.string.arena_retry)
     }
 
     private fun endGame() {
@@ -365,19 +359,13 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         return result
     }
 
-    private fun stepResult(dt: Float) {
-        if (resultFor <= 0f) return
-        resultFor -= dt
-        if (resultFor <= 0f && game == null) gameLayer.hide()
-    }
-
     private fun midX() = motion.x + sheet.frameW / 2f
 
     private fun midY() = motion.y + sheet.frameH / 2f
 
     fun setMood(mood: Mood) {
         view.mood = mood
-        motion.canWalk = game == null && performer.act == ScrollAct.None
+        motion.canWalk = !arena.isOpen && performer.act == ScrollAct.None
         motion.speedScale = when (mood) {
             Mood.LowBattery -> 0.5f
             Mood.Zombie -> 0.4f
@@ -408,7 +396,8 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
             gameLayer.update(dt, earned)
             when (round.state) {
                 RoundState.Running -> {}
-                RoundState.TimeUp -> levelOver(round.score)
+                RoundState.Won -> levelWon(round.score)
+                RoundState.TimeUp -> levelLost(round.score)
                 RoundState.Left -> endGame()
             }
         }
@@ -432,7 +421,7 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         val next = if (act == ScrollAct.None) null else actSheets.getOrPut(act) {
             SpriteSheet.load(ctx, cellDp * density, actAsset(act), fullCell = true)
         }
-        motion.canWalk = next == null && game == null
+        motion.canWalk = next == null && !arena.isOpen
         view.actMs = next?.let { min((performer.elapsed * 1000f).toInt(), if (act.onceMs != null) it.totalMs - 1 else Int.MAX_VALUE) } ?: 0
         if (view.actSheet === next) return
         view.actSheet = next
@@ -504,8 +493,6 @@ class PetOverlay(private val ctx: Context, private val small: Boolean = false, p
         /** An icon within this of a saved spot gets its power, dp. */
         private const val PAD_TOLERANCE = 24f
         private const val EDIT_WAIT_MS = 15_000L
-        /** How long the score stays up after a round, s. */
-        private const val RESULT_S = 6f
         /** Aim dots, 0.05 s apart; longer among icons so the rebounds show. */
         private const val FREE_DOTS = 12
         private const val BLOCK_DOTS = 20

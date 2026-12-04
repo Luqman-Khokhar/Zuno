@@ -38,6 +38,24 @@ class ArenaLevelsTest {
         assertEquals(Pad.values().toSet(), seen)
     }
 
+    @Test fun targetsRiseThenLevelOff() {
+        assertEquals(30, ArenaLevels.target(1))
+        assertEquals(80, ArenaLevels.target(6))
+        assertEquals(200, ArenaLevels.target(18))
+        assertEquals(200, ArenaLevels.target(Int.MAX_VALUE))
+    }
+
+    @Test fun reachingTheTargetWinsAtOnceAndMissingItLoses() {
+        fun round() = StarGame(2.75f, 1080f, 2392f, level(2), 540f, 2300f, Random(2), target = 10)
+        val won = round()
+        val s = won.stars.first()
+        won.step(0.016f, s.x, s.y, s.x, s.y, Behavior.Falling)
+        assertEquals(RoundState.Won, won.state)
+        val lost = round()
+        lost.step(StarGame.ROUND_S + 1f, 540f, 2300f, 540f, 2300f, Behavior.Idle)
+        assertEquals(RoundState.TimeUp, lost.state)
+    }
+
     @Test fun everyLevelIsDifferent() {
         val r = Random(5)
         assertNotEquals(ArenaLevels.make(1080f, 2392f, 2.75f, r), ArenaLevels.make(1080f, 2392f, 2.75f, r))

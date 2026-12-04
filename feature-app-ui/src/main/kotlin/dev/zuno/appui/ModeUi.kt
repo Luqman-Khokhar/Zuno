@@ -30,8 +30,8 @@ fun PlayModeCard(ui: UiState, onMode: (Boolean) -> Unit, onAccessibility: () -> 
         Text(stringResource(R.string.mode_h), style = body(15, 700))
         ModeRow(stringResource(R.string.mode_free), stringResource(R.string.mode_free_sub), !ui.blockMode) { onMode(false) }
         ModeRow(stringResource(R.string.mode_block), stringResource(R.string.mode_block_sub), ui.blockMode) { if (!ui.blockMode) asking = true }
-        if (ui.blockMode && ui.starBest > 0) {
-            Text(stringResource(R.string.mode_stars, ui.starBest, ui.starBank), style = body(13, 700, ZunoColors.Accent))
+        if (ui.blockMode && (ui.starBest > 0 || ui.arenaLevel > 1)) {
+            Text(stringResource(R.string.mode_stars, ui.starBest, ui.starBank, ui.arenaLevel), style = body(13, 700, ZunoColors.Accent))
         }
         if (ui.blockMode && ui.scrollOn && ui.overlayGranted) {
             TextButton(onClick = onPads, modifier = Modifier.heightIn(min = 48.dp)) {

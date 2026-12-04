@@ -30,7 +30,7 @@ import dev.zuno.brain.Block
  * Game mode's own screen: covers the home screen completely and shows copies of app icons where the level
  * puts them. Takes touches, so it always has an Exit button and closes itself if left alone.
  */
-class ArenaLayer(private val ctx: Context, private val onExit: () -> Unit, private val onKeep: () -> Unit) {
+class ArenaLayer(private val ctx: Context, private val onExit: () -> Unit, private val onGo: () -> Unit) {
 
     private val wm = ctx.getSystemService(WindowManager::class.java)
     private val dp = ctx.resources.displayMetrics.density
@@ -77,32 +77,35 @@ class ArenaLayer(private val ctx: Context, private val onExit: () -> Unit, priva
 
     private val exit = button(R.string.arena_exit) { onExit() }
 
-    private val breakTitle = TextView(ctx).apply {
+    private val cardTitle = TextView(ctx).apply {
         gravity = Gravity.CENTER
-        textSize = 20f
+        textSize = 22f
         typeface = Typeface.DEFAULT_BOLD
-        setTextColor(ctx.getColor(R.color.game_card_text))
+        setTextColor(ctx.getColor(R.color.aim_dot))
     }
 
-    private val breakCard = LinearLayout(ctx).apply {
+    private val cardText = TextView(ctx).apply {
+        gravity = Gravity.CENTER
+        textSize = 15f
+        setTextColor(ctx.getColor(R.color.game_card_text))
+        setPadding(0, px(8), 0, px(12))
+        setLineSpacing(0f, 1.25f)
+    }
+
+    private val cardGo = button(R.string.arena_start) { poke(); onGo() }
+
+    /** Shown between levels. Nothing starts until its button is pressed. */
+    private val card = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(px(18), px(18), px(18), px(12))
         background = GradientDrawable().apply {
             setColor(ctx.getColor(R.color.aim_edge))
             cornerRadius = 24f * dp
         }
-        addView(breakTitle)
-        addView(
-            TextView(ctx).apply {
-                setText(R.string.arena_break_sub)
-                gravity = Gravity.CENTER
-                textSize = 14f
-                setTextColor(ctx.getColor(R.color.game_card_text))
-                setPadding(0, px(8), 0, px(12))
-            },
-        )
-        addView(button(R.string.arena_leave) { onExit() }, LinearLayout.LayoutParams.MATCH_PARENT, px(52))
-        addView(button(R.string.arena_keep) { poke(); onKeep() }, LinearLayout.LayoutParams.MATCH_PARENT, px(52))
+        addView(cardTitle)
+        addView(cardText)
+        addView(cardGo, LinearLayout.LayoutParams.MATCH_PARENT, px(52))
+        addView(button(R.string.arena_exit) { onExit() }, LinearLayout.LayoutParams.MATCH_PARENT, px(52))
         visibility = View.GONE
     }
 
@@ -113,7 +116,7 @@ class ArenaLayer(private val ctx: Context, private val onExit: () -> Unit, priva
             FrameLayout.LayoutParams(px(84), px(48), Gravity.TOP or Gravity.END).apply { setMargins(0, px(36), px(8), 0) },
         )
         addView(
-            breakCard,
+            card,
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply { setMargins(px(32), 0, px(32), 0) },
         )
     }
@@ -125,7 +128,7 @@ class ArenaLayer(private val ctx: Context, private val onExit: () -> Unit, priva
         blocks = emptyList()
         picks = emptyList()
         banner = ""
-        breakCard.visibility = View.GONE
+        card.visibility = View.GONE
         wm.addView(root, params(screenW, screenH))
         added = true
         listenForHome(true)
@@ -140,15 +143,17 @@ class ArenaLayer(private val ctx: Context, private val onExit: () -> Unit, priva
     fun setLevel(next: List<Block>, title: String) {
         blocks = next
         banner = title
-        breakCard.visibility = View.GONE
+        card.visibility = View.GONE
         deal()
     }
 
-    fun showBreak(levels: Int) {
+    fun showCard(title: String, text: String, go: Int) {
         blocks = emptyList()
         banner = ""
-        breakTitle.text = ctx.getString(R.string.arena_break_title, levels)
-        breakCard.visibility = View.VISIBLE
+        cardTitle.text = title
+        cardText.text = text
+        cardGo.setText(go)
+        card.visibility = View.VISIBLE
         poke()
         canvasView.invalidate()
     }

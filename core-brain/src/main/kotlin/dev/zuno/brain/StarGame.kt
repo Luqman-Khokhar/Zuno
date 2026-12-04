@@ -8,7 +8,7 @@ data class Star(val x: Float, val y: Float, val gold: Boolean)
 /** Points just earned at a star, for the on-screen "+30". */
 data class Pop(val x: Float, val y: Float, val points: Int)
 
-enum class RoundState { Running, TimeUp, Left }
+enum class RoundState { Running, Won, TimeUp, Left }
 
 /**
  * One Star Hunt round: stars sit above the home screen icons, only a flying pet can take them, and each
@@ -22,6 +22,8 @@ class StarGame(
     petX: Float,
     petY: Float,
     private val rng: Random = Random.Default,
+    /** Score that wins the round before time runs out; 0 = no goal. */
+    val target: Int = 0,
 ) {
     var state = RoundState.Running
         private set
@@ -97,7 +99,10 @@ class StarGame(
             hitFloor()
             airGrabUsed = false
         }
-        if (timeLeft <= 0f) {
+        if (target > 0 && score >= target) {
+            state = RoundState.Won
+            stars = emptyList()
+        } else if (timeLeft <= 0f) {
             timeLeft = 0f
             state = RoundState.TimeUp
             stars = emptyList()
