@@ -35,12 +35,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.zuno.brain.Mood
+import dev.zuno.brain.MoodCause
+import dev.zuno.brain.MoodForecast
+import dev.zuno.brain.ScrollLoad
 import dev.zuno.brain.Signals
 import dev.zuno.brain.Usage
 import dev.zuno.overlay.ZunoPrefs
 import dev.zuno.overlay.moodWordRes
 import dev.zuno.signals.AppUsage
 import dev.zuno.signals.UsagePermission
+import java.util.Calendar
 
 private val appColors = listOf(Color(0xFFE5534B), Color(0xFF5ECF8B), Color(0xFF6FCF97))
 
@@ -51,7 +55,18 @@ fun HomeTab(vm: AppViewModel, ui: UiState, s: Signals, onSettings: () -> Unit, o
     val live = vm.mood(s, ui)
     val shown = preview?.let { Mood.entries[it] } ?: live
     val stats = vm.stats(s, ui)
-    val why = if (shown == Mood.LowBattery) stringResource(R.string.why_low_battery, s.batteryPct) else stringResource(moodWhy(shown))
+    val rows by vm.scrollRows.collectAsState()
+    // Without tracking the counts never move, so there is nothing to count down.
+    val loads = if (ui.scrollOn) rows.map { ScrollLoad(it.pkg, it.count, it.limit) } else emptyList()
+    val forecast = MoodForecast.of(s, loads, ui.config, Calendar.getInstance().get(Calendar.MINUTE))
+    // The app furthest past its limit, named when scrolling is why he feels this way.
+    val culprit = rows.filter { it.limit > 0 }.maxByOrNull { it.count.toFloat() / it.limit }
+        .takeIf { preview == null && forecast.cause == MoodCause.Scroll }
+    val why = when {
+        culprit != null -> stringResource(R.string.why_scroll, culprit.label, culprit.count, stringResource(if (culprit.reels) R.string.scroll_unit_reels else R.string.scroll_unit_swipes), culprit.limit)
+        shown == Mood.LowBattery -> stringResource(R.string.why_low_battery, s.batteryPct)
+        else -> stringResource(moodWhy(shown))
+    }
     val word = stringResource(moodWordRes(shown))
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -86,6 +101,8 @@ fun HomeTab(vm: AppViewModel, ui: UiState, s: Signals, onSettings: () -> Unit, o
                 }
             }
         }
+
+        MoodMeterCard(live, forecast, ui.config.usageGapMin, ui.config.nightEndHour, rows)
 
         if (!ui.petOut) PetInsideCard(ui, onOut = {
             if (ui.overlayGranted) vm.setPetOut(true)
