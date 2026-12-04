@@ -84,6 +84,9 @@ fun SettingsScreen(vm: AppViewModel, ui: UiState, onBack: () -> Unit, onOem: () 
             }
         } }
 
+        PlayModeCard(ui, vm::setBlockMode, onScroll, vm::editPads)
+        ThrowStyleCard(ui.slingshot, vm::setSlingshot)
+
         Card(Modifier.clickable(role = Role.Button, onClick = onScroll)) {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.settings_scroll), style = body(15, 700), modifier = Modifier.weight(1f))

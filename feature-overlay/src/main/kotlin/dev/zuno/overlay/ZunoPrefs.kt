@@ -1,6 +1,13 @@
 package dev.zuno.overlay
 
 import android.content.Context
+import android.content.SharedPreferences
+import dev.zuno.brain.Fx
+import dev.zuno.brain.FxSlot
+import dev.zuno.brain.StarShop
+import dev.zuno.brain.PadSpot
+import dev.zuno.brain.Pads
+import dev.zuno.brain.StarWallet
 
 /** Tiny settings store shared by app and service. Moves to DataStore in :data when streaks land (M5). */
 object ZunoPrefs {
@@ -12,6 +19,15 @@ object ZunoPrefs {
     private const val CLOSET = "closet_pick"
     private const val OEM_SEEN = "oem_guide_seen"
     private const val SCROLL_CONSENT = "scroll_consent"
+    private const val BLOCK_MODE = "block_mode"
+    private const val SLINGSHOT = "slingshot"
+    private const val PADS = "pads"
+    private const val FX_OWNED = "fx_owned"
+    private const val FX_ON = "fx_on_"
+    private const val STARS = "stars"
+    private const val STAR_BEST = "star_best"
+    private const val STAR_DAY = "star_day"
+    private const val STAR_PAID = "star_paid_today"
     const val DEFAULT_NAME = "Buddy"
 
     private fun p(ctx: Context) = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -48,6 +64,65 @@ object ZunoPrefs {
 
     fun setScrollConsent(ctx: Context) {
         p(ctx).edit().putBoolean(SCROLL_CONSENT, true).apply()
+    }
+
+    /** false = Zuno Free (full size, flies anywhere), true = Zuno Block (small, home screen icons are solid). */
+    fun blockMode(ctx: Context): Boolean = p(ctx).getBoolean(BLOCK_MODE, false)
+
+    fun setBlockMode(ctx: Context, on: Boolean) {
+        p(ctx).edit().putBoolean(BLOCK_MODE, on).apply()
+    }
+
+    /** false = flick to throw, true = pull back and release. */
+    fun slingshot(ctx: Context): Boolean = p(ctx).getBoolean(SLINGSHOT, false)
+
+    fun setSlingshot(ctx: Context, on: Boolean) {
+        p(ctx).edit().putBoolean(SLINGSHOT, on).apply()
+    }
+
+    fun pads(ctx: Context): List<PadSpot> = Pads.decode(p(ctx).getString(PADS, "") ?: "")
+
+    fun setPads(ctx: Context, spots: List<PadSpot>) {
+        p(ctx).edit().putString(PADS, Pads.encode(spots)).apply()
+    }
+
+    fun ownedFx(ctx: Context): Set<Fx> {
+        val names = p(ctx).getStringSet(FX_OWNED, emptySet()).orEmpty()
+        return Fx.values().filter { it.name in names }.toSet()
+    }
+
+    /** The look in use for [slot], or null for none. */
+    fun equipped(ctx: Context, slot: FxSlot): Fx? {
+        val name = p(ctx).getString(FX_ON + slot.name, null) ?: return null
+        return Fx.values().firstOrNull { it.name == name && it.slot == slot }
+    }
+
+    fun equip(ctx: Context, slot: FxSlot, item: Fx?) {
+        p(ctx).edit().putString(FX_ON + slot.name, item?.name).apply()
+    }
+
+    /** Spends the stars and puts [item] straight into use. False if it cannot be bought. */
+    fun buyFx(ctx: Context, item: Fx): Boolean {
+        val (wallet, owned) = StarShop.buy(starWallet(ctx), ownedFx(ctx), item) ?: return false
+        setStarWallet(ctx, wallet)
+        p(ctx).edit().putStringSet(FX_OWNED, owned.map { it.name }.toSet()).apply()
+        equip(ctx, item.slot, item)
+        return true
+    }
+
+    fun starWallet(ctx: Context): StarWallet = p(ctx).let {
+        StarWallet(it.getInt(STARS, 0), it.getInt(STAR_BEST, 0), it.getLong(STAR_DAY, 0L), it.getInt(STAR_PAID, 0))
+    }
+
+    fun setStarWallet(ctx: Context, w: StarWallet) {
+        p(ctx).edit().putInt(STARS, w.stars).putInt(STAR_BEST, w.best).putLong(STAR_DAY, w.day).putInt(STAR_PAID, w.paidToday).apply()
+    }
+
+    /** Calls [action] when the play mode or throw style changes, until the returned function is run. */
+    fun watchPlay(ctx: Context, action: () -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == BLOCK_MODE || key == SLINGSHOT) action() }
+        p(ctx).registerOnSharedPreferenceChangeListener(listener)
+        return { p(ctx).unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
     fun oemGuideSeen(ctx: Context): Boolean = p(ctx).getBoolean(OEM_SEEN, false)

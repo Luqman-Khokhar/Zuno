@@ -5,12 +5,15 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 
-/** In-process stream of swipe directions so the overlay pet can look up or down. Counts live in [ScrollStore]. */
-object ScrollBus {
-    private val _swipes = MutableSharedFlow<ScrollDir>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
-    val swipes: SharedFlow<ScrollDir> = _swipes
+/** [newSwipe] is true for the first scroll event of a swipe only. */
+data class Swipe(val dir: ScrollDir, val newSwipe: Boolean)
 
-    fun emit(dir: ScrollDir) {
-        _swipes.tryEmit(dir)
+/** In-process stream of swipes so the overlay pet can act them out. Counts live in [ScrollStore]. */
+object ScrollBus {
+    private val _swipes = MutableSharedFlow<Swipe>(extraBufferCapacity = 32, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val swipes: SharedFlow<Swipe> = _swipes
+
+    fun emit(dir: ScrollDir, newSwipe: Boolean) {
+        _swipes.tryEmit(Swipe(dir, newSwipe))
     }
 }

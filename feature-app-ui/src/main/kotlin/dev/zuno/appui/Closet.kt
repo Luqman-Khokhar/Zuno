@@ -21,6 +21,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.zuno.brain.Fx
+import dev.zuno.brain.FxSlot
 
 private data class ClosetItem(val id: String, val name: Int, val note: Int, val open: Boolean, val art: Int)
 
@@ -40,7 +42,7 @@ private val items = listOf(
 )
 
 @Composable
-fun ClosetTab(ui: UiState, onPick: (String) -> Unit) {
+fun ClosetTab(ui: UiState, onPick: (String) -> Unit, onBuy: (Fx) -> Unit, onEquip: (FxSlot, Fx?) -> Unit) {
     val items = items.map { it.withUnlocks(ui.unlocked) }
     val cur = items.firstOrNull { it.id == ui.closetPick && it.open } ?: items.first()
     val wearing = if (cur.id == "none") stringResource(R.string.closet_wearing_none) else stringResource(cur.name).lowercase()
@@ -65,6 +67,7 @@ fun ClosetTab(ui: UiState, onPick: (String) -> Unit) {
                 }
             }
         }
+        StarShopCard(ui, onBuy, onEquip)
     }
 }
 

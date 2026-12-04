@@ -1,0 +1,74 @@
+{
+  "image": "scroll_watch.png",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "frameCount": 8,
+  "facing": "right",
+  "fps": 6.2,
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 160
+    },
+    {
+      "index": 1,
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 160
+    },
+    {
+      "index": 2,
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 160
+    },
+    {
+      "index": 3,
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 160
+    },
+    {
+      "index": 4,
+      "x": 1024,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 160
+    },
+    {
+      "index": 5,
+      "x": 1280,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 160
+    },
+    {
+      "index": 6,
+      "x": 1536,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 160
+    },
+    {
+      "index": 7,
+      "x": 1792,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 160
+    }
+  ]
+}

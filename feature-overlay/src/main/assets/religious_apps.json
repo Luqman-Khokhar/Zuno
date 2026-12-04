@@ -1,0 +1,12 @@
+{
+ "note": "Apps matching any entry are never copied into game mode. contains: anywhere in the app name. words: a whole word of the name. packages: anywhere in the package id. Matching ignores case, accents and Arabic or Hindi vowel marks. Add entries here, no code change needed.",
+ "contains": [
+  "quran", "koran", "islam", "muslim", "hadith", "hadees", "sunnah", "masjid", "mosque", "namaz", "salaat", "prayer", "qibla", "qiblah", "tasbih", "tasbeeh", "tafsir", "tafseer", "ramadan", "ramzan", "ramadhan", "umrah", "darood", "durood", "wazaif", "wazifa", "yaseen", "surah", "kalima", "hijri", "allah", "muhammad", "seerat", "shariah", "bukhari", "azkar", "adhkar", "bible", "biblia", "christ", "jesus", "church", "gospel", "catholic", "rosary", "hymn", "sermon", "devotional", "psalm", "gurbani", "gurdwara", "gurudwara", "nitnem", "sikh", "japji", "hukamnama", "bhagavad", "bhagwat", "mandir", "chalisa", "bhajan", "hanuman", "krishna", "ganesh", "mahadev", "ramayan", "mahabharat", "vedic", "hindu", "buddh", "dhamma", "tipitaka", "jain", "torah", "tehillim", "siddur", "synagogue", "jewish", "judaism", "bahai", "zoroast", "avesta", "religio", "spiritual", "قران", "القرآن", "اسلام", "الإسلام", "مسلم", "حديث", "حدیث", "مسجد", "نماز", "صلاة", "الصلاة", "أذان", "اذان", "القبلة", "قبلہ", "تفسير", "تفسیر", "سورة", "سورۃ", "درود", "تسبيح", "تسبیح", "أذكار", "اذكار", "دعاء", "رمضان", "الله", "اللہ", "محمد", "انجيل", "انجیل", "الكتاب المقدس", "कुरान", "बाइबल", "मंदिर", "भजन", "आरती", "चालीसा", "गीता", "भगवद", "रामायण", "हनुमान", "कृष्ण", "पूजा", "ਗੁਰਬਾਣੀ", "ਗੁਰਦੁਆਰਾ", "ਨਿਤਨੇਮ", "ਸਿੱਖ", "תורה", "תהילים", "סידור"
+ ],
+ "words": [
+  "dua", "duas", "azan", "adhan", "athan", "salah", "salat", "zikr", "dhikr", "hajj", "deen", "iman", "naat", "naats", "kaaba", "makkah", "madina", "pray", "faith", "holy", "worship", "gita", "geeta", "puja", "pooja", "aarti", "shiv", "shiva", "shree", "vedas"
+ ],
+ "packages": [
+  "quran", "koran", "islam", "muslim", "hadith", "masjid", "mosque", "namaz", "prayer", "qibla", "tasbih", "ramadan", "azan", "adhan", "salaat", "bible", "biblia", "church", "jesus", "christ", "gospel", "catholic", "gurbani", "gurdwara", "sikh", "mandir", "chalisa", "bhajan", "bhagavad", "hindu", "krishna", "hanuman", "buddh", "dhamma", "torah", "jewish", "siddur", "bahai", "saleem"
+ ]
+}

@@ -1,0 +1,42 @@
+{
+  "image": "scroll_up.png",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "frameCount": 4,
+  "facing": "right",
+  "fps": 6.7,
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 150
+    },
+    {
+      "index": 1,
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 150
+    },
+    {
+      "index": 2,
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 150
+    },
+    {
+      "index": 3,
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "durationMs": 150
+    }
+  ]
+}

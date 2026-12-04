@@ -1,10 +1,13 @@
 package dev.zuno.appui
 
 import android.app.Application
+import android.content.Intent
 import android.provider.Settings
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zuno.brain.BrainConfig
+import dev.zuno.brain.Fx
+import dev.zuno.brain.FxSlot
 import dev.zuno.brain.Habits
 import dev.zuno.brain.WeekSummary
 import dev.zuno.data.CloseDaysWorker
@@ -19,6 +22,7 @@ import dev.zuno.overlay.ZunoPrefs
 import dev.zuno.brain.ScrollLimits
 import dev.zuno.brain.ScrollSurfaces
 import dev.zuno.signals.AppUsage
+import dev.zuno.signals.BlockBus
 import dev.zuno.signals.ScrollStore
 import dev.zuno.signals.ScrollToday
 import dev.zuno.signals.ScrollTracking
@@ -48,6 +52,13 @@ data class UiState(
     val overlayGranted: Boolean,
     val usageGranted: Boolean,
     val scrollOn: Boolean = false,
+    val blockMode: Boolean = false,
+    val slingshot: Boolean = false,
+    val starBest: Int = 0,
+    val starBank: Int = 0,
+    val ownedFx: Set<Fx> = emptySet(),
+    val trail: Fx? = null,
+    val burst: Fx? = null,
     val notifGranted: Boolean,
     val batteryOk: Boolean,
     val petOut: Boolean,
@@ -84,6 +95,13 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
         overlayGranted = Settings.canDrawOverlays(app),
         usageGranted = UsagePermission.has(app),
         scrollOn = ScrollTracking.isEnabled(app),
+        blockMode = ZunoPrefs.blockMode(app),
+        slingshot = ZunoPrefs.slingshot(app),
+        starBest = ZunoPrefs.starWallet(app).best,
+        starBank = ZunoPrefs.starWallet(app).stars,
+        ownedFx = ZunoPrefs.ownedFx(app),
+        trail = ZunoPrefs.equipped(app, FxSlot.Trail),
+        burst = ZunoPrefs.equipped(app, FxSlot.Burst),
         notifGranted = PermissionLinks.notificationsGranted(app),
         batteryOk = PermissionLinks.batteryUnrestricted(app),
         petOut = OverlayService.running,
@@ -102,6 +120,8 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
 
     /** Call from onStart: permissions can change while we were in system settings. */
     fun onStart() {
+        // Back in the app: a power editor still up must close, so let the scanner see us as an ordinary screen.
+        BlockBus.editing = false
         bus.start()
         scrollPoll?.cancel()
         scrollPoll = viewModelScope.launch {
@@ -133,6 +153,41 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
             }.sortedBy { it.label.lowercase() }
             _scrollRows.value = rows
         }
+    }
+
+    fun setBlockMode(on: Boolean) {
+        ZunoPrefs.setBlockMode(app, on)
+        _ui.update { it.copy(blockMode = on) }
+    }
+
+    /** The editor lives on the home screen, so go there. */
+    fun editPads() {
+        OverlayService.editPads(app)
+        app.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        _ui.update { it.copy(petOut = true) }
+    }
+
+    fun buyFx(item: Fx) {
+        if (ZunoPrefs.buyFx(app, item)) readShop()
+    }
+
+    fun equipFx(slot: FxSlot, item: Fx?) {
+        ZunoPrefs.equip(app, slot, item)
+        readShop()
+    }
+
+    private fun readShop() {
+        _ui.update {
+            it.copy(
+                starBank = ZunoPrefs.starWallet(app).stars, ownedFx = ZunoPrefs.ownedFx(app),
+                trail = ZunoPrefs.equipped(app, FxSlot.Trail), burst = ZunoPrefs.equipped(app, FxSlot.Burst),
+            )
+        }
+    }
+
+    fun setSlingshot(on: Boolean) {
+        ZunoPrefs.setSlingshot(app, on)
+        _ui.update { it.copy(slingshot = on) }
     }
 
     fun setScrollLimit(pkg: String, n: Int) {
