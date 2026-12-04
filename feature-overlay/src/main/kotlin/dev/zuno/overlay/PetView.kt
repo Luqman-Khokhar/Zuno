@@ -29,6 +29,21 @@ class PetView(
     var actSheet: SpriteSheet? = null
     var actMs = 0
     var onGrab: () -> Unit = {}
+    var onDoubleTap: () -> Unit = {}
+    /** Asked as a drag starts; false leaves him alone for this touch. */
+    var mayGrab: () -> Boolean = { true }
+    private var refused = false
+    /** The throw style this drag started with; a round may end under the finger. */
+    private var pull: Sling? = null
+    private var lastTap = 0L
+    /** Set for slingshot throwing: he stays put while the finger pulls. Arguments: down x, y, finger x, y. */
+    var sling: Sling? = null
+
+    interface Sling {
+        fun aim(downX: Float, downY: Float, x: Float, y: Float)
+        fun shoot(downX: Float, downY: Float, x: Float, y: Float)
+        fun cancel()
+    }
     private val bobPx = 3f * ctx.resources.displayMetrics.density
 
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
@@ -89,14 +104,20 @@ class PetView(
                 lastX = e.rawX; lastY = e.rawY; lastT = e.eventTime
                 velX = 0f; velY = 0f
                 dragging = false
+                refused = false
             }
             MotionEvent.ACTION_MOVE -> {
-                if (!dragging && hypot(e.rawX - downX, e.rawY - downY) > slop) {
+                if (!dragging && !refused && hypot(e.rawX - downX, e.rawY - downY) > slop) refused = !mayGrab()
+                if (!dragging && !refused && hypot(e.rawX - downX, e.rawY - downY) > slop) {
                     dragging = true
+                    pull = sling
                     onGrab()
                     motion.grab()
                 }
-                if (dragging) {
+                val s = pull
+                if (dragging && s != null) {
+                    s.aim(downX, downY, e.rawX, e.rawY)
+                } else if (dragging) {
                     val dt = (e.eventTime - lastT) / 1000f
                     if (dt > 0f) {
                         velX = 0.6f * velX + 0.4f * (e.rawX - lastX) / dt
@@ -107,15 +128,25 @@ class PetView(
                 }
             }
             MotionEvent.ACTION_UP -> {
-                if (dragging) {
+                val s = pull
+                if (dragging && s != null) {
+                    s.shoot(downX, downY, e.rawX, e.rawY)
+                } else if (dragging) {
                     val stale = e.eventTime - lastT > 80
                     motion.release(if (stale) 0f else velX, if (stale) 0f else velY)
-                } else {
-                    motion.tap()
+                } else if (!refused) {
+                    if (e.eventTime - lastTap < ViewConfiguration.getDoubleTapTimeout()) {
+                        lastTap = 0L
+                        onDoubleTap()
+                    } else {
+                        lastTap = e.eventTime
+                        motion.tap()
+                    }
                 }
                 dragging = false
             }
             MotionEvent.ACTION_CANCEL -> {
+                pull?.cancel()
                 if (dragging) motion.release(0f, 0f)
                 dragging = false
             }

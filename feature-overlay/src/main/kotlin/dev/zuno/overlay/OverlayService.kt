@@ -61,7 +61,7 @@ class OverlayService : Service() {
         }
         bus = SignalBus(this)
         overlay = newOverlay()
-        unwatchMode = ZunoPrefs.watchBlockMode(this) { changeMode() }
+        unwatchMode = ZunoPrefs.watchPlay(this) { changeMode() }
         scope.launch {
             bus.signals.collect {
                 val mood = MoodResolver.resolve(it, BrainConfig(goalMin = ZunoPrefs.goalMin(this@OverlayService)))
@@ -85,6 +85,7 @@ class OverlayService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) stopSelf()
+        if (intent?.action == ACTION_EDIT_PADS) overlay?.editPads()
         return START_STICKY
     }
 
@@ -105,9 +106,9 @@ class OverlayService : Service() {
         super.onDestroy()
     }
 
-    private fun newOverlay() = PetOverlay(this, ZunoPrefs.blockMode(this)).also { it.show() }
+    private fun newOverlay() = PetOverlay(this, ZunoPrefs.blockMode(this), ZunoPrefs.slingshot(this)).also { it.show() }
 
-    /** Zuno Free and Zuno Block differ in size, so the pet window is rebuilt. */
+    /** Play mode and throw style are fixed when the pet is built, so he is rebuilt. */
     private fun changeMode() {
         if (!Settings.canDrawOverlays(this)) {
             stopSelf()
@@ -186,6 +187,7 @@ class OverlayService : Service() {
         private const val CHANNEL_ID = "zuno_pet"
         private const val NOTIF_ID = 1
         private const val ACTION_STOP = "dev.zuno.overlay.STOP"
+        private const val ACTION_EDIT_PADS = "dev.zuno.overlay.EDIT_PADS"
 
         @Volatile
         var running = false
@@ -193,6 +195,11 @@ class OverlayService : Service() {
 
         fun start(ctx: Context) {
             ctx.startForegroundService(Intent(ctx, OverlayService::class.java))
+        }
+
+        /** Lets him out if needed and opens the power editor once the home screen shows. */
+        fun editPads(ctx: Context) {
+            ctx.startForegroundService(Intent(ctx, OverlayService::class.java).setAction(ACTION_EDIT_PADS))
         }
 
         fun stop(ctx: Context) {

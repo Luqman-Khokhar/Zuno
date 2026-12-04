@@ -3,30 +3,87 @@ package dev.zuno.overlay
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
+import android.os.SystemClock
 import android.util.DisplayMetrics
 import android.view.Choreographer
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.WindowInsets
 import android.view.WindowManager
 import dev.zuno.brain.Behavior
 import dev.zuno.brain.Block
+import dev.zuno.brain.Effects
+import dev.zuno.brain.FxSlot
 import dev.zuno.brain.Mood
 import dev.zuno.brain.PetMotion
+import dev.zuno.brain.Pads
+import dev.zuno.brain.RoundResult
+import dev.zuno.brain.StarBank
+import dev.zuno.brain.RoundState
+import dev.zuno.brain.StarGame
+import dev.zuno.signals.UsageDays
+import dev.zuno.signals.UsagePermission
 import dev.zuno.brain.ScrollAct
 import dev.zuno.brain.ScrollDir
 import dev.zuno.brain.ScrollPerformer
+import dev.zuno.brain.Slingshot
+import java.time.LocalDate
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.concurrent.thread
 
 /** Owns the overlay window and the frame loop. Window is pet-sized only, so touches elsewhere pass through. */
-class PetOverlay(private val ctx: Context, small: Boolean = false) {
+class PetOverlay(private val ctx: Context, private val small: Boolean = false, private val slingshot: Boolean = false) {
 
     private val wm = ctx.getSystemService(WindowManager::class.java)
     private val density = ctx.resources.displayMetrics.density
     private val cellDp = if (small) SMALL_CELL_PX_DP else CELL_PX_DP
     private val sheet = SpriteSheet.load(ctx, cellDp * density)
-    private val motion = PetMotion(density)
+    private val motion = PetMotion(density).apply { if (small) bounce = BLOCK_BOUNCE }
+    private val aimLayer = AimLayer(ctx)
+    private val gameLayer = GameLayer(ctx)
+    private val effects = Effects(density)
+    private var game: StarGame? = null
+    private var resultFor = 0f
+    @Volatile private var underGoalYesterday = false
+    private var blocks: List<Block> = emptyList()
+    private var found: List<Block> = emptyList()
+    private var spots = ZunoPrefs.pads(ctx)
+    private val padEditor = PadEditor(ctx, ::cyclePad)
+    private var editBy = 0L
+    private val sling = object : PetView.Sling {
+        override fun aim(downX: Float, downY: Float, x: Float, y: Float) {
+            val v = Slingshot.velocity(downX, downY, x, y, screenW.toFloat(), screenH.toFloat(), density)
+            // The preview follows the middle of the pet window.
+            val halfW = sheet.frameW / 2f
+            val halfH = sheet.frameH / 2f
+            // A shorter line during a round, so the stars still take judging.
+            val dots = when {
+                game != null -> ROUND_DOTS
+                small -> BLOCK_DOTS
+                else -> FREE_DOTS
+            }
+            val ahead = if (v.x == 0f && v.y == 0f) null else motion.preview(v.x, v.y, dots)
+            val path = ahead?.points.orEmpty().map { it.first + halfW to it.second + halfH }
+            val power = Slingshot.power(v, density)
+            buzzAtFull(power)
+            aimLayer.show(motion.x + halfW, motion.y + halfH, x, y, path, ahead?.bounceAt ?: 0, power, screenW, screenH)
+        }
+
+        override fun shoot(downX: Float, downY: Float, x: Float, y: Float) {
+            val v = Slingshot.velocity(downX, downY, x, y, screenW.toFloat(), screenH.toFloat(), density)
+            aimLayer.hide()
+            atFull = false
+            motion.release(v.x, v.y)
+        }
+
+        override fun cancel() {
+            atFull = false
+            aimLayer.hide()
+        }
+    }
+    private var atFull = false
     private val stills = mapOf(
         Mood.LowBattery to SpriteSheet.loadStill(ctx, "zuno/moods/low_battery.png", cellDp * density),
     )
@@ -38,6 +95,9 @@ class PetOverlay(private val ctx: Context, small: Boolean = false) {
     private val performer = ScrollPerformer()
     private val actSheets = HashMap<ScrollAct, SpriteSheet>()
     private val view = PetView(ctx, sheet, motion, stills, moodSheets).also { v ->
+        if (slingshot) v.sling = sling
+        v.mayGrab = { game?.tryGrab(motion.behavior == Behavior.Falling) ?: true }
+        v.onDoubleTap = { if (game == null) startGame() else endGame() }
         v.onGrab = {
             performer.reset()
             syncAct()
@@ -67,6 +127,8 @@ class PetOverlay(private val ctx: Context, small: Boolean = false) {
     private var lastX = Int.MIN_VALUE
     private var lastY = Int.MIN_VALUE
     private var screenW = 0
+    private var screenH = 0
+    private var floorY = 0
 
     private val frameCb = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
@@ -75,7 +137,8 @@ class PetOverlay(private val ctx: Context, small: Boolean = false) {
             val dt = (frameTimeNanos - lastNanos) / 1_000_000_000f
             val interval = when {
                 motion.behavior == Behavior.Dragged -> 0f
-                motion.isActive || performer.act != ScrollAct.None -> 1f / 30f
+                game != null -> 1f / 60f
+                motion.isActive || effects.alive || performer.act != ScrollAct.None -> 1f / 30f
                 else -> 1f / 10f
             }
             if (dt >= interval - 0.004f) {
@@ -83,9 +146,17 @@ class PetOverlay(private val ctx: Context, small: Boolean = false) {
                 // The swipe window and act timings follow real time, also at the 10 fps idle rate.
                 performer.step(min(dt, 0.25f))
                 tick(min(dt, 0.05f))
+                stepResult(min(dt, 0.25f))
             }
             choreographer.postFrameCallback(this)
         }
+    }
+
+    /** One tick as the pull reaches full strength. */
+    private fun buzzAtFull(power: Float) {
+        val full = power >= AimLayer.FULL
+        if (full && !atFull) view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        atFull = full
     }
 
     fun show() {
@@ -105,6 +176,10 @@ class PetOverlay(private val ctx: Context, small: Boolean = false) {
     }
 
     fun pause() {
+        padEditor.hide()
+        endGame()
+        gameLayer.remove()
+        aimLayer.hide()
         performer.reset()
         syncAct()
         actSheets.clear()
@@ -121,17 +196,106 @@ class PetOverlay(private val ctx: Context, small: Boolean = false) {
     }
 
     fun onSwipe(dir: ScrollDir, newSwipe: Boolean) {
-        if (motion.behavior == Behavior.Dragged || motion.behavior == Behavior.Falling) return
+        if (game != null || motion.behavior == Behavior.Dragged || motion.behavior == Behavior.Falling) return
         // He sits and watches in every mood; the mood art returns when he gets up.
         performer.onScroll(dir, newSwipe)
         syncAct()
     }
 
-    fun setBlocks(blocks: List<Block>) = motion.setBlocks(blocks)
+    fun setBlocks(raw: List<Block>) {
+        found = raw
+        val next = Pads.apply(spots, raw, PAD_TOLERANCE * density)
+        blocks = next
+        motion.setBlocks(next)
+        game?.setBlocks(next, midX(), midY())
+        gameLayer.setBlocks(next)
+        // The result card must not follow the user into another app.
+        if (next.isEmpty() && game == null) gameLayer.hide()
+        if (next.isEmpty()) padEditor.hide() else if (padEditor.isOpen) padEditor.update(next) else openPadEditor()
+    }
+
+    /** Open the power editor as soon as the home screen is in front, if that happens shortly. */
+    fun editPads() {
+        editBy = SystemClock.uptimeMillis() + EDIT_WAIT_MS
+        openPadEditor()
+    }
+
+    private fun openPadEditor() {
+        if (!small || blocks.isEmpty() || SystemClock.uptimeMillis() > editBy) return
+        editBy = 0L
+        endGame()
+        padEditor.show(blocks, screenW, screenH)
+    }
+
+    private fun cyclePad(b: Block) {
+        spots = Pads.cycle(spots, b, PAD_TOLERANCE * density)
+        ZunoPrefs.setPads(ctx, spots)
+        setBlocks(found)
+    }
+
+    /** Star Hunt: Zuno Block only, and only while the home screen icons are known. */
+    private fun startGame() {
+        if (!small || blocks.isEmpty() || padEditor.isOpen) return
+        performer.reset()
+        syncAct()
+        val round = StarGame(density, screenW.toFloat(), floorY.toFloat(), blocks, midX(), midY())
+        game = round
+        resultFor = 0f
+        checkYesterday()
+        motion.onBlockHit = round::hitBlock
+        motion.onFloorHit = round::hitFloor
+        motion.canWalk = false
+        // Always slingshot in a round: dragging would let him be carried to the stars.
+        view.sling = sling
+        gameLayer.show(round, screenW, screenH)
+    }
+
+    private fun endGame() {
+        if (game != null) leaveRound()
+        gameLayer.hide()
+    }
+
+    /** Back to normal play; the layer may stay up a moment with the result. */
+    private fun leaveRound() {
+        game = null
+        motion.onBlockHit = {}
+        motion.onFloorHit = {}
+        motion.canWalk = performer.act == ScrollAct.None
+        if (!slingshot) view.sling = null
+        aimLayer.hide()
+    }
+
+    /** Read off the main thread as the round starts; it has the whole round to finish. */
+    private fun checkYesterday() {
+        underGoalYesterday = false
+        if (!UsagePermission.has(ctx)) return
+        thread {
+            val used = runCatching { UsageDays.forDay(ctx, LocalDate.now().toEpochDay() - 1).totalMs }.getOrNull() ?: return@thread
+            // Nothing recorded at all means no data, not a good day.
+            underGoalYesterday = used in 1..ZunoPrefs.goalMin(ctx) * 60_000L
+        }
+    }
+
+    private fun payRound(score: Int): RoundResult {
+        val today = LocalDate.now().toEpochDay()
+        val (wallet, result) = StarBank.settle(ZunoPrefs.starWallet(ctx), score, today, underGoalYesterday)
+        ZunoPrefs.setStarWallet(ctx, wallet)
+        return result
+    }
+
+    private fun stepResult(dt: Float) {
+        if (resultFor <= 0f) return
+        resultFor -= dt
+        if (resultFor <= 0f && game == null) gameLayer.hide()
+    }
+
+    private fun midX() = motion.x + sheet.frameW / 2f
+
+    private fun midY() = motion.y + sheet.frameH / 2f
 
     fun setMood(mood: Mood) {
         view.mood = mood
-        motion.canWalk = performer.act == ScrollAct.None
+        motion.canWalk = game == null && performer.act == ScrollAct.None
         motion.speedScale = when (mood) {
             Mood.LowBattery -> 0.5f
             Mood.Zombie -> 0.4f
@@ -144,16 +308,44 @@ class PetOverlay(private val ctx: Context, small: Boolean = false) {
     }
 
     fun onConfigChanged() {
+        padEditor.hide()
+        endGame()
+        gameLayer.remove()
+        // Rebuilt at the new screen size by the next finger move, if the pull survives.
+        aimLayer.hide()
         refreshBounds()
         applyPosition()
     }
 
     private fun tick(dt: Float) {
+        val fromX = midX()
+        val fromY = midY()
         motion.step(dt)
+        game?.let { round ->
+            val earned = round.step(dt, fromX, fromY, midX(), midY(), motion.behavior)
+            gameLayer.update(dt, earned)
+            when (round.state) {
+                RoundState.Running -> {}
+                RoundState.TimeUp -> {
+                    gameLayer.showResult(payRound(round.score))
+                    leaveRound()
+                    resultFor = RESULT_S
+                }
+                RoundState.Left -> endGame()
+            }
+        }
+        stepEffects(dt)
         syncAct()
         view.advance(dt)
         applyPosition()
         view.invalidate()
+    }
+
+    private fun stepEffects(dt: Float) {
+        val had = effects.alive
+        val feet = motion.y + sheet.frameH - BODY_BOTTOM * cellDp * density
+        effects.step(dt, midX(), midY(), feet, motion.behavior, ZunoPrefs.equipped(ctx, FxSlot.Trail), ZunoPrefs.equipped(ctx, FxSlot.Burst))
+        if (had || effects.alive) gameLayer.showEffects(effects, screenW, screenH)
     }
 
     /** Swaps the view to the current scroll animation. The window grows to the full cell while one plays. */
@@ -162,7 +354,7 @@ class PetOverlay(private val ctx: Context, small: Boolean = false) {
         val next = if (act == ScrollAct.None) null else actSheets.getOrPut(act) {
             SpriteSheet.load(ctx, cellDp * density, actAsset(act), fullCell = true)
         }
-        motion.canWalk = next == null
+        motion.canWalk = next == null && game == null
         view.actMs = next?.let { min((performer.elapsed * 1000f).toInt(), if (act.onceMs != null) it.totalMs - 1 else Int.MAX_VALUE) } ?: 0
         if (view.actSheet === next) return
         view.actSheet = next
@@ -224,11 +416,24 @@ class PetOverlay(private val ctx: Context, small: Boolean = false) {
         motion.setBodyInsets(BODY_SIDE * k, BODY_TOP * k, BODY_BOTTOM * k)
         motion.setBounds(w, h - nav)
         screenW = w
+        screenH = h
+        floorY = h - nav
     }
 
     companion object {
         /** dp per sheet pixel: 0.5 -> 256px cell shows as 128dp, pet ~93dp tall. */
         private const val CELL_PX_DP = 0.5f
+        /** An icon within this of a saved spot gets its power, dp. */
+        private const val PAD_TOLERANCE = 24f
+        private const val EDIT_WAIT_MS = 15_000L
+        /** How long the score stays up after a round, s. */
+        private const val RESULT_S = 6f
+        /** Aim dots, 0.05 s apart; longer among icons so the rebounds show. */
+        private const val FREE_DOTS = 12
+        private const val BLOCK_DOTS = 20
+        private const val ROUND_DOTS = 10
+        /** Livelier than Zuno Free, so he rattles between icons. */
+        private const val BLOCK_BOUNCE = 0.55f
         /** Zuno Block: about the height of a home screen icon. */
         private const val SMALL_CELL_PX_DP = 0.32f
         /** Empty cell px around the walking body inside the cropped window. */

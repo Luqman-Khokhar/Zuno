@@ -12,4 +12,27 @@
     <string name="notif_body_starting">Walking on your screen</string>
     <string name="notif_action_stop">Put him away</string>
     <string name="notif_channel">Zuno</string>
+    <string name="game_hud">★ %1$d  ·  %2$ds  ·  x%3$d</string>
+    <string name="game_pop">+%1$d</string>
+    <string name="game_over">Time\'s up!</string>
+    <string name="game_score">★ %1$d</string>
+    <string name="game_new_best">New best!</string>
+    <string name="game_best">Best ★ %1$d</string>
+    <string name="game_earned">+%1$d to your bank</string>
+    <string name="game_earned_double">Doubled! +%1$d to your bank</string>
+    <string name="game_none">No stars this time</string>
+    <string name="game_practice">Practice round</string>
+    <string name="game_practice_note">Today\'s %1$d paid rounds are used</string>
+    <plurals name="game_paid_left">
+        <item quantity="one">%1$d paid round left today</item>
+        <item quantity="other">%1$d paid rounds left today</item>
+    </plurals>
+    <string name="game_bank">Bank ★ %1$d</string>
+    <string name="game_again">Double-tap him to play again</string>
+    <string name="pad_trampoline">BOUNCE</string>
+    <string name="pad_ice">ICE</string>
+    <string name="pad_sticky">STICKY</string>
+    <string name="pad_lava">LAVA</string>
+    <string name="pad_hint">Tap an icon to change its power</string>
+    <string name="pad_done">Done</string>
 </resources>
